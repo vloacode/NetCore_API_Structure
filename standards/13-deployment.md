@@ -34,7 +34,7 @@ Variante PostgreSQL (reemplaza el servicio `db` y la cadena de conexión):
 ```
 Usar la versión mayor de PostgreSQL acordada en el proyecto (la imagen oficial publica una etiqueta por versión).
 
-Las variables (`SA_PASSWORD`, `JWT_SIGNING_KEY`) van en un archivo `.env` **que no se sube al repositorio** (agregarlo a `.gitignore`).
+Las variables (`SA_PASSWORD` o `PG_PASSWORD`, `JWT_SIGNING_KEY`, `ADMIN_PASSWORD`, `DB_PORT`…) van en un archivo `.env` **que no se sube al repositorio** (ya está en `.gitignore`); `.env.example` trae la lista y sí se sube.
 
 ## Migraciones en producción
 - **Nunca** `Database:ApplyMigrationsOnStartup = true` en producción: con varias instancias compiten, y la app necesitaría permisos de DDL.

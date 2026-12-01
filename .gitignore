@@ -10,6 +10,7 @@ obj/
 # Secretos y locales
 .env
 .env.*
+!.env.example
 secrets.json
 appsettings.*.local.json
 

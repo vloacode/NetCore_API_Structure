@@ -175,7 +175,7 @@
       "description": "Registro pendiente",
       "manualInstructions": [
         {
-          "text": "Copiar las líneas del comentario REGISTRO de Features/<Plural>/<Entidad>.cs (DbSet y, con seguridad, permisos), luego: dotnet format, dotnet build y dotnet ef migrations add Add<Entidad>."
+          "text": "Copiar las líneas del comentario REGISTRO de Features/<Plural>/<Entidad>.cs (DbSet y, con seguridad, permisos), luego: dotnet format, dotnet build y dotnet ef migrations add Add<Entidad> -p src/<App>.Api -o Infrastructure/Persistence/Migrations (la primera migración del proyecto: InitialCreate)."
         }
       ],
       "actionId": "AC1156F7-BB77-4DB8-B28F-24EEBCCA1E5C",

@@ -5,6 +5,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - **MINOR**: standards, flujos o roles nuevos compatibles.
 - **PATCH**: correcciones de texto o de ejemplos.
 
+## [4.1.1] - 2026-12-01
+### Corregido
+- `docker-compose.yml`: healthcheck de la base y la API espera a que esté lista (`depends_on: condition: service_healthy`) y se reinicia sola. Antes, el primer `docker compose up` podía fallar mientras el motor inicializaba.
+- El asistente fija el ancho de la consola cuando la salida está redirigida (CI, logs, IA); en algunos entornos Spectre recortaba todos los mensajes a "…".
+
+### Añadido
+- `.env.example` en los proyectos generados (variables de `docker-compose.yml` según el perfil); `.gitignore` lo deja subir.
+- Comando de migración completo (`-p … -o Infrastructure/Persistence/Migrations`) en el comentario `REGISTRO` y en el mensaje de `kit-entity`; README con los pasos siguientes por consola.
+
 ## [4.1.0] - 2026-11-02
 ### Añadido
 - **Documentación interactiva a elegir: Scalar (por defecto) o Swagger UI.** Plantilla: `dotnet new kitapi --docs scalar|swagger`; asistente: pregunta nueva y `--docs`. Con Swagger se usa solo el paquete `Swashbuckle.AspNetCore.SwaggerUI` en `/swagger`: el documento lo sigue generando `Microsoft.AspNetCore.OpenApi` (`/openapi/v1.json`). Queda en el Perfil (`ApiDocs`) y las guías para la IA lo tienen en cuenta.

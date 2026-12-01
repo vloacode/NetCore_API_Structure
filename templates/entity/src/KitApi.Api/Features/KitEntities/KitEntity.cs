@@ -16,7 +16,7 @@ namespace KitApi.Features.KitEntities;
 #if (security)
 //   Application/Common/Security/Permissions.cs  ->  public static class KitEntities { public const string Read = "kitentities.read"; public const string Write = "kitentities.write"; public const string Delete = "kitentities.delete"; }
 #endif
-//   Después: dotnet format, dotnet build y dotnet ef migrations add AddKitEntity.
+//   Después: dotnet format, dotnet build y dotnet ef migrations add AddKitEntity -p src/KitApi.Api -o Infrastructure/Persistence/Migrations
 
 public class KitEntity : BaseEntity
 {

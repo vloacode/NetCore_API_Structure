@@ -6,6 +6,7 @@ obj/
 TestResults/
 .env
 .env.*
+!.env.example
 appsettings.*.local.json
 env.local.*
 secrets.json
