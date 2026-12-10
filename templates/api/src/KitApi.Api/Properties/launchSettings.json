@@ -4,14 +4,21 @@
     "https": {
       "commandName": "Project",
       "launchBrowser": true,
-      //#if (docsSwagger)
+      //#if (vueClient)
+      "launchUrl": "",
+      //#elseif (docsSwagger)
       "launchUrl": "swagger",
       //#else
       "launchUrl": "scalar",
       //#endif
       "applicationUrl": "https://localhost:7100;http://localhost:5100",
       "environmentVariables": {
+        //#if (vueClient)
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_HOSTINGSTARTUPASSEMBLIES": "Microsoft.AspNetCore.SpaProxy"
+        //#else
         "ASPNETCORE_ENVIRONMENT": "Development"
+        //#endif
       }
     }
   }

@@ -4,6 +4,9 @@ obj/
 .idea/
 *.user
 TestResults/
+node_modules/
+dist/
+.eslintcache
 .env
 .env.*
 !.env.example

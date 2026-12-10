@@ -106,6 +106,22 @@
       "defaultValue": "log",
       "description": "Envío de emails (confirmación, reset de contraseña, avisos de seguridad)."
     },
+    "client": {
+      "type": "parameter",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "none",
+          "description": "Solo la API"
+        },
+        {
+          "choice": "vue",
+          "description": "API + cliente Vue 3 (TypeScript, Vite, Bootstrap) servido desde el mismo origen"
+        }
+      ],
+      "defaultValue": "none",
+      "description": "Interfaz web incluida en la solución (design/ADR-0001). Requiere Node 24 LTS."
+    },
     "framework": {
       "type": "parameter",
       "datatype": "text",
@@ -158,6 +174,10 @@
     "smtpEmail": {
       "type": "computed",
       "value": "(email == \"smtp\")"
+    },
+    "vueClient": {
+      "type": "computed",
+      "value": "(client == \"vue\")"
     }
   },
   "sources": [
@@ -211,7 +231,28 @@
           "exclude": [
             "src/KitApi.Api/Infrastructure/Email/SmtpEmailSender.cs"
           ]
+        },
+        {
+          "condition": "(!vueClient)",
+          "exclude": [
+            "src/KitApi.Client/**",
+            "src/KitApi.Api/Extensions/ClientAppExtensions.cs",
+            "tests/KitApi.IntegrationTests/ClientAppTests.cs"
+          ]
         }
+      ],
+      "copyOnly": [
+        "src/KitApi.Client/public/**"
+      ],
+      "exclude": [
+        "**/[Bb]in/**",
+        "**/[Oo]bj/**",
+        ".template.config/**/*",
+        "**/*.filelist",
+        "**/*.user",
+        "**/*.lock.json",
+        "**/node_modules/**",
+        "**/dist/**"
       ]
     }
   ],

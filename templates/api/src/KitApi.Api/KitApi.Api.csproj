@@ -3,10 +3,19 @@
   <PropertyGroup>
     <RootNamespace>KitApi</RootNamespace>
     <UserSecretsId>5b0d6a3e-7f1c-4c2a-9e8b-1d2f3a4b5c6d</UserSecretsId>
+<!--#if (vueClient) -->
+    <!-- Cliente Vue (design/ADR-0001): SpaProxy arranca Vite al correr la API en Development. -->
+    <SpaRoot>..\KitApi.Client\</SpaRoot>
+    <SpaProxyServerUrl>https://localhost:5173</SpaProxyServerUrl>
+    <SpaProxyLaunchCommand>npm run dev</SpaProxyLaunchCommand>
+<!--#endif -->
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+<!--#if (vueClient) -->
+    <PackageReference Include="Microsoft.AspNetCore.SpaProxy" />
+<!--#endif -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
@@ -43,5 +52,22 @@
     <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" />
 <!--#endif -->
   </ItemGroup>
+<!--#if (vueClient) -->
+
+  <!-- dotnet publish compila el cliente (npm) y lo copia a wwwroot. Docker lo compila en su propia etapa: /p:SkipClientBuild=true. -->
+  <Target Name="PublishClientApp" AfterTargets="ComputeFilesToPublish" Condition="'$(SkipClientBuild)' != 'true'">
+    <Exec WorkingDirectory="$(SpaRoot)" Command="npm ci" Condition="Exists('$(SpaRoot)package-lock.json')" />
+    <Exec WorkingDirectory="$(SpaRoot)" Command="npm install" Condition="!Exists('$(SpaRoot)package-lock.json')" />
+    <Exec WorkingDirectory="$(SpaRoot)" Command="npm run build" />
+    <ItemGroup>
+      <ClientDistFiles Include="$(SpaRoot)dist\**" />
+      <ResolvedFileToPublish Include="@(ClientDistFiles->'%(FullPath)')" Exclude="@(ResolvedFileToPublish)">
+        <RelativePath>wwwroot\%(RecursiveDir)%(FileName)%(Extension)</RelativePath>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      </ResolvedFileToPublish>
+    </ItemGroup>
+  </Target>
+<!--#endif -->
 
 </Project>

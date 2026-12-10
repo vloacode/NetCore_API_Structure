@@ -72,9 +72,15 @@ app.UseAuthorization();
 #endif
 app.UseRequestTimeouts();                    // 504 si un request supera RequestTimeouts:DefaultSeconds (standards/04)
 
+#if (vueClient)
+app.UseClientApp();                          // cliente Vue compilado (wwwroot), mismo origen (design/ADR-0001)
+#endif
 app.MapControllers();
 app.MapHealthChecks("/health/live", new() { Predicate = _ => false });                      // proceso vivo
 app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });   // dependencias listas
+#if (vueClient)
+app.MapClientAppFallback();                  // /clientes/5 → index.html (Vue Router); /api inexistente → 404 JSON
+#endif
 
 // ---------- Arranque ----------
 // Migraciones al arrancar: solo en desarrollo y tests. En producción van en el pipeline de despliegue (standards/13).

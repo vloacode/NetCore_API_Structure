@@ -16,6 +16,22 @@ jobs:
         with:
           global-json-file: global.json
 
+#if (vueClient)
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # Cliente Vue: dependencias, lint (incluye accesibilidad), tipos, tests (axe) y build.
+      - name: Cliente (npm)
+        working-directory: src/KitApi.Client
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npx oxlint .
+          npx eslint .
+          npm run build
+          npm test
+
+#endif
       - name: Restore
         run: dotnet restore KitApi.slnx
 

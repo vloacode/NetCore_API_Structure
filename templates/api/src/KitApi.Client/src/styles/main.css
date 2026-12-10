@@ -1,0 +1,33 @@
+/* Estilos propios mínimos: Bootstrap hace el resto. Sin estilos inline (CSP estricta, standards/09). */
+
+/* Enlace "Saltar al contenido": invisible hasta que recibe el foco con el teclado. */
+.skip-link {
+  position: absolute;
+  inset-inline-start: 1rem;
+  top: -3rem;
+  z-index: 1080;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Foco siempre visible (WCAG 2.4.7 / 2.4.11). */
+:focus-visible {
+  outline: 3px solid var(--bs-primary);
+  outline-offset: 2px;
+}
+
+/* El <main> recibe el foco al navegar (para lectores de pantalla) sin dibujar un marco. */
+main:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
