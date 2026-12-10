@@ -5,6 +5,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - **MINOR**: standards, flujos o roles nuevos compatibles.
 - **PATCH**: correcciones de texto o de ejemplos.
 
+## [4.1.2] - 2026-12-10
+### Corregido
+- Paquetes de Microsoft a 10.0.16 y `Microsoft.Bcl.Cryptography` fijado (lo arrastra JWT en 10.0.2): ambos tenían vulnerabilidades publicadas (GHSA-47j5-f64q-w7xc, GHSA-jhxf-6qff-p2jg) y, con los warnings como errores, los proyectos nuevos con seguridad no compilaban.
+
 ## [4.1.1] - 2026-12-01
 ### Corregido
 - `docker-compose.yml`: healthcheck de la base y la API espera a que esté lista (`depends_on: condition: service_healthy`) y se reinicia sola. Antes, el primer `docker compose up` podía fallar mientras el motor inicializaba.

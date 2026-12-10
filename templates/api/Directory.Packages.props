@@ -2,7 +2,7 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <!-- Una propiedad por familia: al cambiar de versión de .NET se edita aquí (standards/16). -->
-    <MicrosoftVersion>10.0.13</MicrosoftVersion>
+    <MicrosoftVersion>10.0.16</MicrosoftVersion>
     <OpenTelemetryVersion>1.19.0</OpenTelemetryVersion>
   </PropertyGroup>
   <ItemGroup>
@@ -39,6 +39,8 @@
 <!--#if (security) -->
     <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="$(MicrosoftVersion)" />
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="$(MicrosoftVersion)" />
+    <!-- Microsoft.IdentityModel.Tokens (JWT) arrastra Microsoft.Bcl.Cryptography vulnerable: se fija la versión parcheada. -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="$(MicrosoftVersion)" />
     <PackageVersion Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" Version="$(MicrosoftVersion)" />
 <!--#endif -->
     <!-- Tests -->

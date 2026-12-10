@@ -13,7 +13,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>netcoreapi-kit</ToolCommandName>
     <PackageId>NetCoreApiKit</PackageId>
-    <Version>4.1.1</Version>
+    <Version>4.1.2</Version>
     <Authors>NetCore_API_Structure</Authors>
     <Description>Asistente paso a paso para crear APIs ASP.NET Core con el kit NetCore_API_Structure: Controllers, EF Core (Repository + Unit of Work), Identity local + JWT opcional, SQL Server o PostgreSQL, guía para IA incluida.</Description>
     <PackageTags>aspnetcore;webapi;template;efcore;identity;jwt;scaffolding</PackageTags>
@@ -31,7 +31,7 @@
     <PackageReference Include="Npgsql" Version="10.0.3" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
     <!-- SqlClient arrastra System.Security.Cryptography.Pkcs 9.0.x (vulnerable): se fija la versión parcheada. -->
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
   </ItemGroup>
 
   <!-- El kit viaja dentro del paquete (carpeta kit/): plantillas + guía para IA. Siempre la misma versión que la herramienta. -->
