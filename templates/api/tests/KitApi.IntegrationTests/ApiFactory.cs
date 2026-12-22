@@ -56,14 +56,16 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         // Los tests no envían emails reales: SMTP válido para pasar la validación y el emisor de log en su lugar.
         builder.UseSetting("Smtp:Host", "localhost");
         builder.UseSetting("Smtp:FromAddress", "tests@kitapi.local");
-        builder.ConfigureTestServices(services => services.AddScoped<IEmailSender, LoggingEmailSender>());
+        builder.ConfigureTestServices(services => services.AddKeyedScoped<IEmailSender, LoggingEmailSender>(QueuedEmailSender.TransportKey));
 #endif
         // Todos los tests llegan desde la misma IP: sin esto, el rate limiting los cortaría con 429.
         builder.UseSetting("RateLimiting:GlobalPermitLimit", "100000");
 #if (security)
         builder.UseSetting("RateLimiting:AuthPermitLimit", "100000");
+        builder.UseSetting("RateLimiting:RefreshPermitLimit", "100000");
 #endif
 #if (security)
+        builder.UseSetting("Security:RequireAdminTwoFactor", "false");   // el admin sembrado no tiene 2FA; se prueba en SecurityHardeningTests
         builder.UseSetting("Jwt:Issuer", "KitApi.Tests");
         builder.UseSetting("Jwt:Audience", "KitApi.Tests");
         builder.UseSetting("Jwt:SigningKey", new string('k', 64));

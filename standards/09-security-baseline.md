@@ -29,8 +29,16 @@ HTTPS y HSTS se configuran en `Program.cs` (`standards/01`). El header `Server` 
 - **Body:** 10 MB global en Kestrel. Endpoints de archivos: `[RequestSizeLimit(n)]` con el valor justo.
 - **Paginación:** `PaginationParams.MaxPageSize = 100`. Nunca devolver listas completas de tablas que crecen.
 - **Tiempo por request:** 30 s por defecto (`RequestTimeouts:DefaultSeconds`) → 504. Endpoints largos (exportaciones): `[RequestTimeout(ms)]` o `[DisableRequestTimeout]`.
-- **Rate limiting:** global (`RateLimiting:GlobalPermitLimit`, 100/min) **por usuario** cuando hay sesión (claim `sub`: JWT o API key) y **por IP** sin sesión, para que usuarios detrás de la misma IP no se bloqueen entre ellos; estricto en Auth por IP (`RateLimiting:AuthPermitLimit`, 10/min) `[SEC]`. Ajustar según `docs/04-non-functional-requirements.md`. Con proxy o balanceador, activar `ReverseProxy:Enabled` con los proxies conocidos (`standards/01`, `13a`) para usar la IP real.
+- **Rate limiting:** global (`RateLimiting:GlobalPermitLimit`, 100/min) **por usuario** cuando hay sesión (claim `sub`: JWT o API key) y **por IP** sin sesión, para que usuarios detrás de la misma IP no se bloqueen entre ellos; estricto en Auth por IP con ventana deslizante (`RateLimiting:AuthPermitLimit`, 10/min) y cupo aparte para renovar la sesión (`RateLimiting:RefreshPermitLimit`, 60/min) `[SEC]`. Toda clave por IP usa `ClientIpPartition.GetKey` (IPv6 agrupado por /64). Ajustar según `docs/04-non-functional-requirements.md`. Con proxy o balanceador, activar `ReverseProxy:Enabled` con los proxies conocidos (`standards/01`, `13a`) para usar la IP real.
 - **Timeouts:** `HttpClient` a terceros siempre con timeout (`standards/11`).
+
+## Arranque seguro (`ProductionReadiness`)
+Fuera de `Development` y `Testing`, la aplicación **no arranca** si queda una configuración de desarrollo, y el mensaje lista todo lo que falta:
+| Clave | Qué exige |
+|---|---|
+| `AllowedHosts` | Los dominios reales (no vacío ni `*`), por ejemplo `midominio.com;localhost`. `localhost` lo usa el healthcheck del contenedor; una sonda que llama por IP debe enviar un `Host` permitido |
+| `IEmailSender` `[SEC]` | Un envío real: `LoggingEmailSender` deja en el log los enlaces con token |
+| `DataProtection:CertificatePath` o `CertificateBase64` (+ `CertificatePassword`) `[SEC]` | Certificado que cifra las llaves guardadas en la BD |
 
 ## Secretos
 - Desarrollo: `dotnet user-secrets`. Producción: variables de entorno o Azure Key Vault (`ai/suggestions-catalog.md`).
@@ -39,11 +47,20 @@ HTTPS y HSTS se configuran en `Program.cs` (`standards/01`). El header `Server` 
 - Rotar la llave JWT de forma planificada. Al rotarla, todos los access tokens vigentes dejan de servir.
 
 ## Llaves de Data Protection `[SEC]`
-Los tokens de los enlaces de email (confirmación, reset, cambio de email) se firman con Data Protection. La plantilla guarda las llaves en la BD (`DataProtectionKeys`, `PersistKeysToDbContext`), así siguen siendo válidas tras reiniciar el contenedor y entre instancias. Para cifrarlas en reposo: `ProtectKeysWithCertificate` o Key Vault (`key-vault` en el catálogo), con ADR.
+Los tokens de los enlaces de email (confirmación, reset, cambio de email) se firman con Data Protection. La plantilla guarda las llaves en la BD (`DataProtectionKeys`, `PersistKeysToDbContext`), así siguen siendo válidas tras reiniciar el contenedor y entre instancias. **Cifradas en reposo** con el certificado de `DataProtection:*` (`ProtectKeysFromConfiguration`); con seguridad es obligatorio fuera de desarrollo. Con Key Vault (`key-vault` en el catálogo), reemplazar esa llamada.
+
+Para generar el certificado (la vigencia no caduca las llaves, pero conviene rotarlo):
+```bash
+openssl req -x509 -newkey rsa:3072 -nodes -days 1825 -subj "/CN=dataprotection" -keyout dp.key -out dp.crt
+openssl pkcs12 -export -inkey dp.key -in dp.crt -out dp.pfx     # pide la clave: DataProtection:CertificatePassword
+base64 -w0 dp.pfx                                               # para DataProtection:CertificateBase64
+```
+Guardar una copia del `.pfx` fuera del servidor: sin él, las llaves cifradas no se pueden leer.
 
 ## Emails
-- `--email log` (por defecto): el email se escribe en el log. Solo para desarrollo.
+- `--email log` (por defecto): el email se escribe en el log. Solo para desarrollo (con seguridad, no arranca en producción).
 - `--email smtp`: `SmtpEmailSender` con MailKit (STARTTLS en el 587). `Smtp:Password` en secretos. En desarrollo, `docker-compose` levanta **Mailpit** (bandeja web en `http://localhost:8025`) y `appsettings.Development.json` apunta a él.
+- El envío va por una cola en memoria (`QueuedEmailSender` → `EmailDispatcher`): el request no espera al servidor de correo, así su duración no delata si el email existe.
 - Un fallo de envío se registra y no hace fallar la operación. Si un email no puede perderse, usar outbox.
 
 ## Datos sensibles
@@ -56,7 +73,7 @@ Los tokens de los enlaces de email (confirmación, reset, cambio de email) se fi
 dotnet list package --vulnerable --include-transitive
 dotnet list package --outdated
 ```
-Correr ambos en CI (`standards/13`). Un paquete con vulnerabilidad alta o crítica bloquea el merge.
+Correr ambos en CI (`standards/13`). La CI generada también busca secretos en el historial (gitleaks) y analiza el código con CodeQL (gratis en repos públicos; en privados requiere GitHub Code Security y la variable `CODEQL_ENABLED=true`). Las reglas de seguridad del compilador (`AnalysisModeSecurity=All`) corren en cada build. Un paquete con vulnerabilidad alta o crítica bloquea el merge.
 
 ## API key (opcional, sobre todo en perfil sin seguridad)
 Para APIs públicas con clientes conocidos (integraciones máquina a máquina). Las lecturas pueden quedar abiertas y las escrituras protegidas.

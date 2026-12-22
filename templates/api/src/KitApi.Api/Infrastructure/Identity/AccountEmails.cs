@@ -43,6 +43,10 @@ public sealed class AccountEmails(IEmailSender sender, IOptions<AppUrlOptions> o
         => Send(email, "Intento de registro",
             $"Alguien intentó registrarse con tu email, pero ya tienes cuenta. Si olvidaste tu contraseña: {Link("forgot-password")}", ct);
 
+    public Task SendLockedOutAsync(AppUser user, CancellationToken ct)
+        => Send(user.Email!, "Bloqueamos tu cuenta temporalmente",
+            $"Hubo varios intentos fallidos de entrar a tu cuenta y la bloqueamos unos minutos. Si fuiste tú, espera o restablece tu contraseña: {Link("forgot-password")}", ct);
+
     public Task SendSecurityNoticeAsync(string email, string message, CancellationToken ct)
         => Send(email, "Aviso de seguridad", message, ct);
 

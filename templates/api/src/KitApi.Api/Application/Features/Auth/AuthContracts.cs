@@ -42,6 +42,7 @@ public sealed record TwoFactorStatusDto(bool IsEnabled, bool HasAuthenticator, i
 public sealed record TwoFactorSetupDto(string SharedKey, string AuthenticatorUri);
 public sealed record TwoFactorCodeRequest(string Code);
 public sealed record DisableTwoFactorRequest(string Password);
+public sealed record RegenerateRecoveryCodesRequest(string Password);
 public sealed record RecoveryCodesDto(IReadOnlyList<string> RecoveryCodes);
 
 // =====================  DTOs: administración  =====================
@@ -74,7 +75,7 @@ public sealed record SetPermissionsRequest(IReadOnlyList<string> Permissions);
 
 public static class AuthErrors
 {
-    public static readonly Error InvalidCredentials = Error.Unauthorized("Auth.InvalidCredentials", "Email o contraseña incorrectos.");
+    public static readonly Error InvalidCredentials = Error.Unauthorized("Auth.InvalidCredentials", "Email o contraseña incorrectos. Tras varios intentos fallidos, el acceso se bloquea unos minutos.");
     public static readonly Error LockedOut = Error.Forbidden("Auth.LockedOut", "Cuenta bloqueada temporalmente. Intente más tarde.");
     public static readonly Error AccountDisabled = Error.Forbidden("Auth.AccountDisabled", "La cuenta está desactivada.");
     public static readonly Error EmailNotConfirmed = Error.Forbidden("Auth.EmailNotConfirmed", "Debe confirmar su email antes de iniciar sesión.");
@@ -87,6 +88,7 @@ public static class AuthErrors
     public static readonly Error TwoFactorNotEnabled = Error.Validation("Auth.TwoFactorNotEnabled", "La verificación en dos pasos no está activa.");
     public static readonly Error TwoFactorAlreadyEnabled = Error.Conflict("Auth.TwoFactorAlreadyEnabled", "La verificación en dos pasos ya está activa.");
     public static readonly Error AuthenticatorNotConfigured = Error.Validation("Auth.AuthenticatorNotConfigured", "Primero configure la app autenticadora (/2fa/setup).");
+    public static readonly Error TwoFactorRequired = Error.Forbidden("Auth.TwoFactorRequired", "Active la verificación en dos pasos en su cuenta para usar los permisos de administrador.");
     public static readonly Error NotAuthenticated = Error.Unauthorized("Auth.NotAuthenticated", "No autenticado.");
     public static readonly Error SessionNotFound = Error.NotFound("Auth.SessionNotFound", "Sesión no encontrada.");
 }
@@ -137,7 +139,7 @@ public interface IAccountService
     Task<Result<TwoFactorSetupDto>> SetupAuthenticatorAsync(CancellationToken ct);
     Task<Result<RecoveryCodesDto>> EnableTwoFactorAsync(TwoFactorCodeRequest request, CancellationToken ct);
     Task<Result> DisableTwoFactorAsync(DisableTwoFactorRequest request, CancellationToken ct);
-    Task<Result<RecoveryCodesDto>> RegenerateRecoveryCodesAsync(CancellationToken ct);
+    Task<Result<RecoveryCodesDto>> RegenerateRecoveryCodesAsync(RegenerateRecoveryCodesRequest request, CancellationToken ct);
 }
 
 public interface IUserAdminService

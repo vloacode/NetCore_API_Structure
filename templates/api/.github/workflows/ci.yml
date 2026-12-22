@@ -1,10 +1,14 @@
-# CI del proyecto (standards/13): formato, build con analizadores, tests contra el motor real y paquetes vulnerables.
+# CI del proyecto (standards/13): formato, build con analizadores, tests contra el motor real, paquetes vulnerables,
+# secretos en el historial y análisis de seguridad del código (CodeQL).
 name: ci
 
 on:
   push:
     branches: [main]
   pull_request:
+
+permissions:
+  contents: read
 
 jobs:
   build-test:
@@ -26,6 +30,7 @@ jobs:
         working-directory: src/KitApi.Client
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm audit --audit-level=high
           npx oxlint .
           npx eslint .
           npm run build
@@ -52,3 +57,35 @@ jobs:
             echo "::error::Hay paquetes NuGet con vulnerabilidades conocidas"
             exit 1
           fi
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Contraseñas, tokens y llaves en cualquier commit. Excepciones en .gitleaks.toml.
+      - name: Secretos (gitleaks)
+        run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 git /repo --redact --no-banner
+
+  # Gratis en repositorios públicos. En uno privado requiere GitHub Code Security: activarlo y crear la variable CODEQL_ENABLED=true.
+  codeql:
+    if: ${{ !github.event.repository.private || vars.CODEQL_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: github/codeql-action/init@v4
+        with:
+#if (vueClient)
+          languages: csharp, javascript-typescript
+#else
+          languages: csharp
+#endif
+          build-mode: none
+
+      - uses: github/codeql-action/analyze@v4

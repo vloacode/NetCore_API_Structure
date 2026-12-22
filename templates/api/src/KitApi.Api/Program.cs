@@ -23,7 +23,7 @@ builder.WebHost.ConfigureKestrel(o =>
 builder.Services
     .AddPersistence(builder.Configuration)          // EF Core, Unit of Work, auditoría, health check de la BD
 #if (security)
-    .AddSecurity()                                  // Identity local, JWT, refresh tokens, permisos
+    .AddSecurity(builder.Configuration)                                  // Identity local, JWT, refresh tokens, permisos
 #endif
 #if (useApiKey)
     .AddApiKeyAuthentication()                      // X-Api-Key para las escrituras (API pública)
@@ -33,6 +33,7 @@ builder.Services
     .AddObservability(builder.Configuration);       // OpenTelemetry
 
 var app = builder.Build();
+app.EnsureProductionReady();   // fuera de desarrollo, una configuración insegura no arranca (standards/13)
 
 // ---------- Pipeline HTTP (el orden importa) ----------
 if (app.Configuration.GetValue<bool>("ReverseProxy:Enabled"))
@@ -45,7 +46,7 @@ app.UseSecurityHeaders();                    // nosniff, frame, referrer, CSP (s
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();               // /openapi/v1.json
+    app.MapOpenApi().AllowAnonymous();               // /openapi/v1.json
 #if (docsSwagger)
     app.UseSwaggerUI(options =>     // /swagger (lee el mismo documento; no usa el generador de Swashbuckle)
     {
@@ -53,7 +54,7 @@ if (app.Environment.IsDevelopment())
         options.EnablePersistAuthorization();
     });
 #else
-    app.MapScalarApiReference();    // /scalar
+    app.MapScalarApiReference().AllowAnonymous();    // /scalar
 #endif
 }
 else
@@ -62,6 +63,9 @@ else
 }
 
 app.UseHttpsRedirection();
+#if (vueClient)
+app.UseClientApp();                          // cliente Vue compilado (wwwroot): público y antes del rate limiting, cargar la página no gasta cupo
+#endif
 app.UseCors(ApiExtensions.CorsPolicy);
 #if (security || useApiKey)
 app.UseAuthentication();
@@ -72,12 +76,9 @@ app.UseAuthorization();
 #endif
 app.UseRequestTimeouts();                    // 504 si un request supera RequestTimeouts:DefaultSeconds (standards/04)
 
-#if (vueClient)
-app.UseClientApp();                          // cliente Vue compilado (wwwroot), mismo origen (design/ADR-0001)
-#endif
 app.MapControllers();
-app.MapHealthChecks("/health/live", new() { Predicate = _ => false });                      // proceso vivo
-app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") });   // dependencias listas
+app.MapHealthChecks("/health/live", new() { Predicate = _ => false }).AllowAnonymous();                      // proceso vivo
+app.MapHealthChecks("/health/ready", new() { Predicate = c => c.Tags.Contains("ready") }).AllowAnonymous();   // dependencias listas
 #if (vueClient)
 app.MapClientAppFallback();                  // /clientes/5 → index.html (Vue Router); /api inexistente → 404 JSON
 #endif

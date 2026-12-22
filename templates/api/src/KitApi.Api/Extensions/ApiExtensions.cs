@@ -67,14 +67,17 @@ public static class ApiExtensions
         var globalLimit = configuration.GetValue("RateLimiting:GlobalPermitLimit", 100);
 #if (security)
         var authLimit = configuration.GetValue("RateLimiting:AuthPermitLimit", 10);
+        var refreshLimit = configuration.GetValue("RateLimiting:RefreshPermitLimit", 60);
 #endif
         services.AddRateLimiter(o =>
         {
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             o.OnRejected = (context, _) =>
             {
-                if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
-                    context.HttpContext.Response.Headers.RetryAfter = ((int)retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
+                // La ventana deslizante no informa cuánto falta: se libera cupo cada segmento (1 min / 6 = 10 s).
+                if (!context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+                    retryAfter = TimeSpan.FromSeconds(10);
+                context.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
                 return ValueTask.CompletedTask;
             };
 
@@ -83,14 +86,21 @@ public static class ApiExtensions
             o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx => RateLimitPartition.GetFixedWindowLimiter(
                 ctx.User.FindFirst("sub")?.Value is { } subject
                     ? "user:" + subject
-                    : "ip:" + (ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
+                    : "ip:" + ClientIpPartition.GetKey(ctx.Connection.RemoteIpAddress),
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = globalLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 
 #if (security)
-            // Límite estricto para los endpoints de Auth.
-            o.AddPolicy(RateLimitPolicies.Auth, ctx => RateLimitPartition.GetFixedWindowLimiter(
-                ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                _ => new FixedWindowRateLimiterOptions { PermitLimit = authLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+            // Límite estricto para los endpoints de Auth. Ventana deslizante: con una fija se podría gastar el cupo
+            // al final de un minuto y otra vez al empezar el siguiente (el doble de intentos en segundos).
+            o.AddPolicy(RateLimitPolicies.Auth, ctx => RateLimitPartition.GetSlidingWindowLimiter(
+                ClientIpPartition.GetKey(ctx.Connection.RemoteIpAddress),
+                _ => new SlidingWindowRateLimiterOptions { PermitLimit = authLimit, Window = TimeSpan.FromMinutes(1), SegmentsPerWindow = 6, QueueLimit = 0 }));
+
+            // Renovar la sesión tiene su propio cupo: el cliente lo hace solo, y muchos usuarios detrás de la misma IP
+            // (oficina, NAT) agotarían el del login. El refresh token es aleatorio de 64 bytes: no se adivina probando.
+            o.AddPolicy(RateLimitPolicies.Refresh, ctx => RateLimitPartition.GetSlidingWindowLimiter(
+                ClientIpPartition.GetKey(ctx.Connection.RemoteIpAddress),
+                _ => new SlidingWindowRateLimiterOptions { PermitLimit = refreshLimit, Window = TimeSpan.FromMinutes(1), SegmentsPerWindow = 6, QueueLimit = 0 }));
 #endif
         });
 

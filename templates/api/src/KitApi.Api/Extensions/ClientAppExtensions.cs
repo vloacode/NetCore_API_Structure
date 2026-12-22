@@ -21,6 +21,15 @@ public static class ClientAppExtensions
                     ? "public, max-age=31536000, immutable"
                     : "no-cache",
         });
+
+        // Un archivo que no existe responde 404 aquí: ningún endpoint lo atiende y la política por defecto daría 401.
+        app.Use((context, next) =>
+        {
+            if (context.GetEndpoint() is not null || !Path.HasExtension(context.Request.Path.Value) || IsServerPath(context.Request.Path))
+                return next(context);
+            context.Response.StatusCode = StatusCodes.Status404NotFound;
+            return Task.CompletedTask;
+        });
         return app;
     }
 
@@ -31,7 +40,7 @@ public static class ClientAppExtensions
         {
             var path = context.Request.Path;
             var index = app.Environment.WebRootFileProvider.GetFileInfo("index.html");
-            if (ServerPrefixes.Any(p => path.StartsWithSegments(p, StringComparison.OrdinalIgnoreCase))
+            if (IsServerPath(path)
                 || !HttpMethods.IsGet(context.Request.Method)
                 || Path.HasExtension(path.Value)
                 || !index.Exists)
@@ -43,7 +52,10 @@ public static class ClientAppExtensions
             context.Response.ContentType = "text/html; charset=utf-8";
             context.Response.Headers[HeaderNames.CacheControl] = "no-cache";
             await context.Response.SendFileAsync(index, context.RequestAborted);
-        });
+        }).AllowAnonymous();   // la app es pública; los datos los protege cada endpoint de /api
         return app;
     }
+
+    private static bool IsServerPath(PathString path)
+        => ServerPrefixes.Any(p => path.StartsWithSegments(p, StringComparison.OrdinalIgnoreCase));
 }

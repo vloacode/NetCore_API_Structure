@@ -47,6 +47,18 @@ public sealed class ClientAppTests(ApiFactory factory) : IDisposable
         response.Headers.CacheControl?.MaxAge.ShouldBe(TimeSpan.FromDays(365));
     }
 
+    [Fact]
+    public async Task ClientFiles_DoNotSpendTheRateLimit()
+    {
+        using var client = factory.WithWebHostBuilder(b => b
+            .UseSetting(WebHostDefaults.WebRootKey, _webRoot)
+            .UseSetting("RateLimiting:GlobalPermitLimit", "1")).CreateClient();
+
+        for (var i = 0; i < 5; i++)
+            (await client.GetAsync("/assets/index-abc123.js", TestContext.Current.CancellationToken)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await client.GetAsync("/health/live", TestContext.Current.CancellationToken)).StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
     [Theory]
     [InlineData("/api/no-existe")]
     [InlineData("/assets/no-existe.js")]
