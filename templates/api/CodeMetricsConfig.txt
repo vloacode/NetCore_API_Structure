@@ -1,0 +1,2 @@
+# Límite de complejidad por método (standards/18): caminos posibles = 1 + if, case, &&, ||, ?: y bucles.
+CA1502(Method): 10

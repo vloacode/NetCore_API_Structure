@@ -51,3 +51,28 @@ dotnet_diagnostic.CA1873.severity = suggestion
 dotnet_diagnostic.CA1716.severity = none
 # Convención del kit: 'ct' para CancellationToken; DbContext e IdentityDbContext nombran distinto el parámetro de OnModelCreating
 dotnet_diagnostic.CA1725.severity = suggestion
+
+# Código corto y sin memoria desperdiciada (standards/18). En Release y en la CI son errores.
+dotnet_diagnostic.CA1826.severity = warning    # list[0] o list[^1], no First() ni Last() sobre una lista
+dotnet_diagnostic.CA1827.severity = warning    # Any(), no Count() > 0
+dotnet_diagnostic.CA1828.severity = warning    # AnyAsync(), no CountAsync() > 0
+dotnet_diagnostic.CA1829.severity = warning    # .Count o .Length, no .Count()
+dotnet_diagnostic.CA1841.severity = warning    # ContainsKey, no Keys.Contains
+dotnet_diagnostic.CA1846.severity = warning    # AsSpan, no Substring, cuando el método lo acepta
+dotnet_diagnostic.CA1849.severity = warning    # la versión async dentro de un método async
+dotnet_diagnostic.CA1851.severity = warning    # no recorrer dos veces el mismo IEnumerable
+dotnet_diagnostic.CA1853.severity = warning    # Remove sin ContainsKey antes
+dotnet_diagnostic.CA1854.severity = warning    # TryGetValue, no ContainsKey + indexador
+dotnet_diagnostic.CA1860.severity = warning    # Count > 0 en colecciones ya cargadas, no Any()
+dotnet_diagnostic.CA1861.severity = warning    # arreglo constante en un static readonly
+dotnet_diagnostic.CA1862.severity = warning    # StringComparison.OrdinalIgnoreCase, no ToLower() == ToLower()
+dotnet_diagnostic.CA1864.severity = warning    # TryAdd, no ContainsKey + Add
+dotnet_diagnostic.CA1868.severity = warning    # HashSet.Add ya dice si existía
+dotnet_diagnostic.CA1869.severity = warning    # JsonSerializerOptions reutilizado
+dotnet_diagnostic.CA1870.severity = warning    # SearchValues reutilizado
+dotnet_diagnostic.CA1874.severity = warning    # Regex.IsMatch, no Match().Success
+dotnet_diagnostic.CA2024.severity = warning    # StreamReader.EndOfStream bloquea en código async
+
+# Código del negocio: métodos cortos. Límite de caminos por método en CodeMetricsConfig.txt.
+[**/Features/**.cs]
+dotnet_diagnostic.CA1502.severity = warning

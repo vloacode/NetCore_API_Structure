@@ -17,6 +17,8 @@ Los objetivos concretos (latencia p95, usuarios concurrentes, volumen de datos) 
 8. Filtros sobre columnas indexadas. Evitar funciones sobre la columna en el `WHERE` (`x.Name.ToLower() == ...`), porque anulan el índice. SQL Server compara sin distinguir mayúsculas con la collation por defecto. **PostgreSQL distingue mayúsculas**: las búsquedas de texto usan `EF.Functions.ILike` (variante `[PGSQL]` de las plantillas) y, en tablas grandes, un índice GIN con `pg_trgm` para que `ILIKE '%texto%'` no recorra toda la tabla.
 9. **`TagWith("{Entities}ByFilterSpec")`** en consultas complejas para identificarlas en los logs, en Query Store (SQL Server) o en `pg_stat_statements` (PostgreSQL).
 
+10. **`Skip/Take` se vuelve lento en páginas profundas**: la base lee y descarta todo lo anterior. Para "ver más" o tablas enormes, paginar por la última clave vista (`WHERE Id > @ultimo`), con índice. Para listados normales, `Skip/Take` está bien.
+
 ## Índices
 - EF Core crea índices en las FK automáticamente.
 - Crear índices en las columnas usadas para **filtrar y ordenar** en las specs de búsqueda.
@@ -82,6 +84,12 @@ services.AddHttpClient<I{External}Client, {External}Client>(c => c.BaseAddress =
 - `async`/`await` de punta a punta. **Nunca** `.Result`, `.Wait()` ni `GetAwaiter().GetResult()`.
 - Propagar `CancellationToken` hasta EF y `HttpClient`, para que una petición cancelada libere la base de datos.
 - Respuestas grandes (exportaciones) con streaming, no cargando todo en memoria.
+
+## Memoria y garbage collector
+- Colecciones, texto y código que no genera basura: `standards/18-lean-code.md`.
+- ASP.NET Core usa **Server GC**: más velocidad a cambio de más RAM. Desde .NET 9 ajusta su tamaño a la carga (DATAS). No tocarlo sin medir.
+- **Con poca memoria** (contenedor pequeño, hosting compartido, varias apps en un servidor), probar Workstation GC en el `.csproj`: `<ServerGarbageCollection>false</ServerGarbageCollection>`. En la prueba de Microsoft bajó de unos 500 MB a 70 MB, con limpiezas mucho más seguidas. Medir antes y después.
+- Nunca `GC.Collect()` en la aplicación.
 
 ## Medir antes de optimizar
 | Herramienta | Para qué |

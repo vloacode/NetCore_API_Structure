@@ -5,6 +5,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - **MINOR**: standards, flujos o roles nuevos compatibles.
 - **PATCH**: correcciones de texto o de ejemplos.
 
+## [4.3.0] - 2026-12-22
+### Añadido
+- **`standards/18-lean-code.md`**: código corto y sin memoria desperdiciada, con ejemplos, qué colección usar y mediciones en .NET 10. La IA lo lee antes de escribir C#.
+- **20 reglas del compilador** como errores en Release (`.editorconfig`): `Count() > 0`, doble búsqueda en diccionarios, enumeraciones repetidas, código async que bloquea… y un límite de 10 caminos por método en el código del negocio.
+- `standards/11`: paginación por clave para tablas grandes, y cuándo cambiar el modo del garbage collector.
+
 ## [4.2.0] - 2026-12-22
 ### Seguridad
 - **Arranque seguro**: fuera de Development/Testing no arranca con `AllowedHosts` abierto ni, con seguridad, con emails al log o llaves de Data Protection sin cifrar (`DataProtection:Certificate*`).

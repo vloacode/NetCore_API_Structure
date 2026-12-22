@@ -48,6 +48,8 @@ dotnet_diagnostic.CA1716.severity = none
 dotnet_diagnostic.CA1725.severity = suggestion
 ```
 
+Las reglas de código corto y rendimiento (`standards/18`) también están ahí como `warning`, y en Release son errores. El límite de complejidad está en `CodeMetricsConfig.txt`.
+
 `tests/.editorconfig` (hereda del principal; solo para los proyectos de tests):
 → Código: [`templates/api/tests/.editorconfig`](../templates/api/tests/.editorconfig)
 
