@@ -35,7 +35,7 @@ public static class DatabaseSeeder
                 Email = options.AdminEmail,
                 EmailConfirmed = true,
                 FirstName = "Admin",
-                CreatedAt = DateTime.UtcNow
+                CreatedAt = sp.GetRequiredService<TimeProvider>().GetUtcNow().UtcDateTime
             };
             var created = await userManager.CreateAsync(admin, options.AdminPassword);
             if (!created.Succeeded)

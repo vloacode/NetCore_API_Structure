@@ -39,7 +39,7 @@ public sealed class AccountService(
         }
 
         var result = await userManager.UpdateAsync(user);
-        return result.Succeeded ? await ToProfileAsync(user, ct) : Error.FromIdentity(result.Errors);
+        return result.Succeeded ? await ToProfileAsync(user, ct) : result.Errors.ToError();
     }
 
     public async Task<Result<AuthTokens>> ChangePasswordAsync(ChangePasswordRequest request, CancellationToken ct)
@@ -51,7 +51,7 @@ public sealed class AccountService(
         if (!result.Succeeded)
             return result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.PasswordMismatch))
                 ? AuthErrors.InvalidPassword
-                : Error.FromIdentity(result.Errors);
+                : result.Errors.ToError();
 
         // Cierra todas las sesiones (incluidas las de otros dispositivos) y entrega una nueva al llamador.
         await sessions.RevokeAllAsync(user.Id, "Password changed", ct);

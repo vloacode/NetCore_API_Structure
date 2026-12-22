@@ -45,6 +45,8 @@ Para probar permisos concretos, crear un usuario con un rol de prueba y loguears
 ## Tests de arquitectura — [`ArchitectureTests.cs`](../templates/api/tests/KitApi.IntegrationTests/ArchitectureTests.cs)
 Comprueban las reglas de oro sobre el código real, sin base de datos: controllers sin `DbContext`/repositorios, cada `*Service` de `Features/` con su `I*Service`, métodos de service que devuelven `Task<Result>`, cada entidad con `DbSet` y configuración EF y, con seguridad, cada acción de `Features/` con `[HasPermission]` o `[AllowAnonymous]`. **No se desactivan**: si fallan, se corrige el código (o se registra un ADR y se ajusta la regla).
 
+Además: ningún service de `Features/` recibe un `DbContext`, sus métodos reciben `CancellationToken` y sus contratos no exponen entidades. **`LayerDependencyTests.cs`** lee el código fuente y comprueba la dirección entre capas (`standards/01`), que no haya SQL crudo sin parámetros y que la hora venga de `TimeProvider`. Si una regla estorba en un caso real, se cambia el código o la regla con un ADR; no se borra el test.
+
 ## Convenciones
 - Nombre: `Metodo_Escenario_ResultadoEsperado` (`Create_WithDuplicateCode_Returns409WithCode`).
 - Estructura Arrange / Act / Assert, separada por líneas en blanco.

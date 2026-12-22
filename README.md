@@ -28,6 +28,25 @@ Después genera la solución, copia la guía para IA, prueba la conexión, guard
 - **Sin preguntas** (IA, CI, scripts): `dnx NetCoreApiKit -- --name MiApi --security --database postgresql --email smtp --db-location docker --yes` (ver `--help`).
 - **Visual Studio**: con las plantillas instaladas (el asistente lo hace), *Archivo → Nuevo proyecto → "ASP.NET Core Web API (kit NetCore_API_Structure)"* muestra las mismas opciones.
 
+## Qué patrones usa y por qué
+
+Repository, Onion y "por features" no compiten: cada uno responde una pregunta distinta, y el kit los combina en **un solo proyecto**.
+
+| Patrón | Qué pregunta responde | Dónde se ve |
+|---|---|---|
+| **Repository + Unit of Work** | ¿Cómo accedo a los datos? | `IRepository<T>` e `IUnitOfWork` en `Application/`, implementados en `Infrastructure/Persistence/` |
+| **Capas estilo Onion** | ¿Quién puede depender de quién? | `Domain/` ← `Application/` ← `Infrastructure/` ← `Api/` y `Extensions/` |
+| **Por features** | ¿Dónde busco el código de algo? | `Features/Customers/` reúne entidad, contratos, service y controller |
+
+```
+Api ──► Infrastructure ──► Application ──► Domain      (dependencias: siempre hacia adentro)
+Controller → Service (Result<T>) → IUnitOfWork / IRepository → AppDbContext      (una petición)
+```
+
+- **¿Por qué un solo proyecto y no cuatro?** Se navega y se compila más fácil, y para una aplicación única mantenida por una persona o un equipo pequeño da lo mismo. Lo que se pierde es que el compilador impida saltarse una capa; por eso lo comprueban los tests: si `Application` usa algo de `Infrastructure`, o un service recibe el `DbContext`, `dotnet test` falla y dice el archivo y la línea (`LayerDependencyTests`, `ArchitectureTests`).
+- **Una concesión a propósito:** la configuración de EF Core de cada entidad vive junto a ella en `Features/`, en vez de en `Infrastructure/`. No es Onion puro, pero crear o cambiar una entidad se hace en una sola carpeta.
+- **¿Cuándo separar en proyectos?** Con varios equipos, o si el dominio se comparte entre aplicaciones. Las capas ya están separadas: ver "Variante multi-proyecto" en `standards/01-solution-architecture.md`.
+
 ## Qué incluye
 
 | Parte | Para qué sirve |
