@@ -89,6 +89,13 @@ public sealed class SessionManager(
         return new AuthTokens(accessToken, accessExpires, refresh.Raw, refresh.Entity.ExpiresAt);
     }
 
+    /// <summary>La sesión sigue abierta (se consulta en cada request autenticado; usa el índice UserId + FamilyId).</summary>
+    public Task<bool> IsActiveAsync(EntityKey userId, Guid familyId, CancellationToken ct)
+    {
+        var now = Now;
+        return _tokens.AnyAsync(t => t.UserId == userId && t.FamilyId == familyId && t.RevokedAt == null && t.ExpiresAt > now, ct);
+    }
+
     /// <summary>Revoca la sesión a la que pertenece el refresh token (logout).</summary>
     public async Task RevokeByRawTokenAsync(string rawToken, CancellationToken ct)
     {
@@ -133,7 +140,7 @@ public sealed class SessionManager(
     {
         var roles = await userManager.GetRolesAsync(user);
         var permissions = await GetPermissionsAsync(roles, ct);
-        var (accessToken, accessExpires) = tokenService.CreateAccessToken(user, roles, permissions);
+        var (accessToken, accessExpires) = tokenService.CreateAccessToken(user, familyId, roles, permissions);
 
         var raw = tokenService.GenerateRefreshToken();
         var entity = new RefreshToken

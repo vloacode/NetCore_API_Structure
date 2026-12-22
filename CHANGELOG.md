@@ -5,6 +5,31 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - **MINOR**: standards, flujos o roles nuevos compatibles.
 - **PATCH**: correcciones de texto o de ejemplos.
 
+## [4.2.0] - 2026-12-22
+### Seguridad
+- **Arranque seguro**: fuera de Development/Testing no arranca con `AllowedHosts` abierto ni, con seguridad, con emails al log o llaves de Data Protection sin cifrar (`DataProtection:Certificate*`).
+- **Administradores con 2FA obligatoria** (`Security:RequireAdminTwoFactor`; desactivada en Development).
+- **El login y el registro ya no delatan si un email existe**: cuenta bloqueada y email inexistente responden igual, con el mismo trabajo; la contraseña débil se rechaza antes de buscar el email; los emails salen por una cola en segundo plano. Además, esas respuestas duran al menos 500 ms, para que el tiempo tampoco lo delate. El dueño recibe un aviso cuando su cuenta se bloquea.
+- **Regenerar los códigos de recuperación pide la contraseña** y avisa por email.
+- **Cerrado por defecto**: un endpoint sin atributo exige sesión (`FallbackPolicy`).
+- **El access token se corta al cerrar la sesión**, bloquear, desactivar, cambiar la contraseña o quitar un rol (claim `sid`, comprobado en cada request).
+- **CI generada**: búsqueda de secretos (gitleaks), CodeQL y todas las reglas de seguridad del compilador (`AnalysisModeSecurity`).
+
+### Corregido
+- El login y demás formularios sensibles usan ventana deslizante: con la fija se podían hacer casi el doble de intentos en el cambio de minuto.
+- El rate limiting por IP agrupa IPv6 por bloque /64 (`ClientIpPartition`): rotar direcciones del mismo bloque ya no evita el límite.
+- `POST /api/auth/refresh` tiene su propio cupo (`RateLimiting:RefreshPermitLimit`, 60/min por IP): antes compartía los 10/min del login y podía bloquear a usuarios de una misma oficina.
+- `Retry-After` se redondea hacia arriba (antes podía salir 0).
+
+### Cambios que notará un cliente
+- `POST /api/account/2fa/recovery-codes` ahora exige `{ "password": "…" }`.
+- El login de una cuenta bloqueada responde 401 `Auth.InvalidCredentials` (antes 403 `Auth.LockedOut`).
+- Una ruta inexistente sin sesión responde 401 (antes 404).
+- Los access tokens emitidos antes de actualizar dejan de servir; el refresh token sigue siendo válido.
+
+### Añadido
+- `SecurityHardeningTests` y `RateLimitingTests` en los proyectos generados.
+
 ## [4.1.2] - 2026-12-10
 ### Corregido
 - Paquetes de Microsoft a 10.0.16 y `Microsoft.Bcl.Cryptography` fijado (lo arrastra JWT en 10.0.2): ambos tenían vulnerabilidades publicadas (GHSA-47j5-f64q-w7xc, GHSA-jhxf-6qff-p2jg) y, con los warnings como errores, los proyectos nuevos con seguridad no compilaban.

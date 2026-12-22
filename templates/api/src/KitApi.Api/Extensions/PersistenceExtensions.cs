@@ -39,11 +39,15 @@ public static class PersistenceExtensions
 #if (smtpEmail)
         // Email real por SMTP (MailKit). Desarrollo: Mailpit en docker-compose (http://localhost:8025).
         services.AddOptions<SmtpOptions>().BindConfiguration(SmtpOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
-        services.AddScoped<IEmailSender, SmtpEmailSender>();
+        services.AddKeyedScoped<IEmailSender, SmtpEmailSender>(QueuedEmailSender.TransportKey);
 #else
         // Email de desarrollo: se escribe en el log. Para emails reales, generar con --email smtp (standards/09).
-        services.AddScoped<IEmailSender, LoggingEmailSender>();
+        services.AddKeyedScoped<IEmailSender, LoggingEmailSender>(QueuedEmailSender.TransportKey);
 #endif
+        // La aplicación encola y un servicio en segundo plano envía: el tiempo de respuesta no depende del correo.
+        services.AddSingleton<EmailChannel>();
+        services.AddScoped<IEmailSender, QueuedEmailSender>();
+        services.AddHostedService<EmailDispatcher>();
 
 #if (analytics)
         services.AddProductAnalytics(configuration);   // analítica de uso (standards/17)

@@ -180,7 +180,9 @@
             "src/KitApi.Api/Api/Controllers/RolesController.cs",
             "src/KitApi.Api/Api/Controllers/SecurityEventsController.cs",
             "tests/KitApi.IntegrationTests/TestUsers.cs",
-            "tests/KitApi.IntegrationTests/SecurityAuditTests.cs"
+            "tests/KitApi.IntegrationTests/SecurityAuditTests.cs",
+            "tests/KitApi.IntegrationTests/SecurityHardeningTests.cs",
+            "src/KitApi.Api/Extensions/DataProtectionExtensions.cs"
           ]
         },
         {

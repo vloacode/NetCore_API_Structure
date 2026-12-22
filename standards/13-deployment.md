@@ -79,6 +79,8 @@ El despliegue (CD) va en otro workflow o job, que solo corre con la CI en verde:
 - Variables de entorno y secretos en la configuración del sitio o del sistema, nunca en archivos del repositorio.
 
 ## Checklist de producción
+- [ ] `AllowedHosts` con los dominios reales y, con seguridad, `DataProtection:Certificate*` y un `IEmailSender` real: si falta algo, la aplicación no arranca (`standards/09`, "Arranque seguro").
+- [ ] `[SEC]` Cada administrador activó 2FA (`Security:RequireAdminTwoFactor`): sin ella no puede usar sus permisos.
 - [ ] `ASPNETCORE_ENVIRONMENT=Production`; OpenAPI y su pantalla (Scalar o Swagger UI) no expuestos públicamente (solo en Development, o protegidos).
 - [ ] Cadena de conexión con un usuario de BD de **mínimos privilegios** (sin DDL; las migraciones usan otro usuario).
 - [ ] HTTPS y HSTS activos; CORS solo con los orígenes reales.
