@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Http.Timeouts;
 using Microsoft.AspNetCore.HttpOverrides;
+using KitApi.Application.Common;
 using KitApi.Api.Errors;
 using KitApi.Api.Filters;
 #if (security)

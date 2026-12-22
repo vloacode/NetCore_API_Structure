@@ -2,7 +2,7 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using KitApi.Application.Abstractions.Analytics;
 using KitApi.Application.Features.Analytics;
-using KitApi.Extensions;
+using KitApi.Application.Common;
 
 namespace KitApi.Infrastructure.Analytics;
 

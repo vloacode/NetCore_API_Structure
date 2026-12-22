@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 
-namespace KitApi.Extensions;
+namespace KitApi.Application.Common;
 
 /// <summary>Clave de rate limiting de un cliente sin sesión (standards/09).</summary>
 public static class ClientIpPartition
