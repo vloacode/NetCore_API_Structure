@@ -2,6 +2,7 @@ using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
 using KitApi.Application.Abstractions.Analytics;
 using KitApi.Application.Features.Analytics;
+using KitApi.Extensions;
 
 namespace KitApi.Infrastructure.Analytics;
 
@@ -25,7 +26,7 @@ public static class AnalyticsServiceCollectionExtensions
 
         // Límite propio para el endpoint de eventos del frontend (por IP).
         services.Configure<RateLimiterOptions>(o => o.AddPolicy(RateLimitPolicy, ctx => RateLimitPartition.GetFixedWindowLimiter(
-            ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            ClientIpPartition.GetKey(ctx.Connection.RemoteIpAddress),
             _ => new FixedWindowRateLimiterOptions { PermitLimit = 60, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 })));
 
         return services;

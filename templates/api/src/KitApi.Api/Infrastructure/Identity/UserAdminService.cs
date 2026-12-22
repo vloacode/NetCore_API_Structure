@@ -173,7 +173,7 @@ public sealed class UserAdminService(
         var toRemove = current.Except(target, StringComparer.OrdinalIgnoreCase).ToList();
         var toAdd = target.Except(current, StringComparer.OrdinalIgnoreCase).ToList();
 
-        // Los nuevos permisos llegan al usuario en su próximo refresh de token.
+        // Los roles nuevos llegan en el próximo refresh; quitar uno cierra las sesiones para que deje de valer ya.
         var result = await uow.ExecuteInTransactionAsync(async _ =>
         {
             if (toRemove.Count > 0)
@@ -189,6 +189,8 @@ public sealed class UserAdminService(
             return Result.Success();
         }, ct);
 
+        if (result.IsSuccess && toRemove.Count > 0)
+            await sessions.RevokeAllAsync(user.Id, "Roles removed", ct);
         if (result.IsSuccess && (toAdd.Count > 0 || toRemove.Count > 0))
             await audit.WriteAsync(SecurityEventTypes.UserRolesChanged, user.Id, $"Roles: {string.Join(", ", target)}", ct);
         return result;

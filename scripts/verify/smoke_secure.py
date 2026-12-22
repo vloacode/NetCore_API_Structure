@@ -130,6 +130,11 @@ check("reuso de refresh viejo -> 401", s == 401, f"{s} {b}")
 s, b, _ = call("POST", "/api/auth/refresh", {"refreshToken": new_refresh})
 check("tras el reuso, la familia queda revocada -> 401", s == 401, f"{s} {b}")
 
+s, _, _ = call("GET", "/api/account/me", token=admin)
+check("el access token de una sesión revocada deja de servir -> 401", s == 401, f"{s}")
+s, b, _ = call("POST", "/api/auth/login", {"email": "admin@verify.local", "password": "Admin#Pass12345"})
+admin = b["tokens"]["accessToken"] if s == 200 else ""
+
 # 13. 2FA: setup, enable con TOTP, login en dos pasos
 s, b, _ = call("POST", "/api/account/2fa/setup", token=admin)
 check("2fa setup -> clave y URI otpauth", s == 200 and b["authenticatorUri"].startswith("otpauth://totp/"), f"{s} {b}")

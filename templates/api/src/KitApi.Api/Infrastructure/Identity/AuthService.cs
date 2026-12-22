@@ -17,14 +17,15 @@ public sealed class AuthService(
 {
     public async Task<Result> RegisterAsync(RegisterRequest request, CancellationToken ct)
     {
-        var email = request.Email.Trim();
+        var startedAt = clock.GetTimestamp();
+        var result = await RegisterCoreAsync(request, ct);
+        await ResponseTimeFloor.WaitAsync(clock, startedAt, ct);
+        return result;
+    }
 
-        // No revelar si el email existe: se responde igual y se avisa al dueño real por email.
-        if (await userManager.FindByEmailAsync(email) is not null)
-        {
-            await emails.SendAccountExistsAsync(email, ct);
-            return Result.Success();
-        }
+    private async Task<Result> RegisterCoreAsync(RegisterRequest request, CancellationToken ct)
+    {
+        var email = request.Email.Trim();
 
         var user = new AppUser
         {
@@ -34,6 +35,22 @@ public sealed class AuthService(
             LastName = request.LastName?.Trim(),
             CreatedAt = clock.GetUtcNow().UtcDateTime
         };
+
+        // La contraseña se valida ANTES de buscar el email: si no, una débil daría error solo con emails nuevos.
+        foreach (var validator in userManager.PasswordValidators)
+        {
+            var valid = await validator.ValidateAsync(userManager, user, request.Password);
+            if (!valid.Succeeded)
+                return Error.FromIdentity(valid.Errors);
+        }
+
+        // No revelar si el email existe: se responde igual (y con el mismo trabajo) y se avisa al dueño real por email.
+        if (await userManager.FindByEmailAsync(email) is not null)
+        {
+            _ = userManager.PasswordHasher.HashPassword(user, request.Password);
+            await emails.SendAccountExistsAsync(email, ct);
+            return Result.Success();
+        }
 
         var created = await userManager.CreateAsync(user, request.Password);
         if (!created.Succeeded)
@@ -64,6 +81,14 @@ public sealed class AuthService(
 
     public async Task<Result> ResendConfirmationAsync(EmailRequest request, CancellationToken ct)
     {
+        var startedAt = clock.GetTimestamp();
+        var result = await ResendConfirmationCoreAsync(request, ct);
+        await ResponseTimeFloor.WaitAsync(clock, startedAt, ct);
+        return result;
+    }
+
+    private async Task<Result> ResendConfirmationCoreAsync(EmailRequest request, CancellationToken ct)
+    {
         var user = await userManager.FindByEmailAsync(request.Email.Trim());
         if (user is { EmailConfirmed: false, IsActive: true })
         {
@@ -75,7 +100,19 @@ public sealed class AuthService(
 
     public async Task<Result<LoginResponse>> LoginAsync(LoginRequest request, CancellationToken ct)
     {
+        var startedAt = clock.GetTimestamp();
+        var result = await LoginCoreAsync(request, ct);
+        if (result.IsFailure)
+            await ResponseTimeFloor.WaitAsync(clock, startedAt, ct);
+        return result;
+    }
+
+    private async Task<Result<LoginResponse>> LoginCoreAsync(LoginRequest request, CancellationToken ct)
+    {
         var user = await userManager.FindByEmailAsync(request.Email.Trim());
+        if (user?.PasswordHash is null)
+            DecoyPassword.Verify(userManager, request.Password);
+
         if (user is null)
         {
             await audit.WriteAsync(SecurityEventTypes.LoginFailed, null, "Email no registrado", ct);
@@ -84,8 +121,11 @@ public sealed class AuthService(
 
         if (await userManager.IsLockedOutAsync(user))
         {
+            // Misma respuesta que una contraseña incorrecta: "bloqueada" confirmaría que el email existe.
+            if (user.PasswordHash is not null)
+                DecoyPassword.Verify(userManager, request.Password);
             await audit.WriteAsync(SecurityEventTypes.LoginBlocked, user.Id, null, ct);
-            return AuthErrors.LockedOut;
+            return AuthErrors.InvalidCredentials;
         }
 
         if (!await userManager.CheckPasswordAsync(user, request.Password))
@@ -93,7 +133,9 @@ public sealed class AuthService(
             await userManager.AccessFailedAsync(user);   // cuenta intentos → lockout automático
             var locked = await userManager.IsLockedOutAsync(user);
             await audit.WriteAsync(locked ? SecurityEventTypes.AccountLocked : SecurityEventTypes.LoginFailed, user.Id, "Contraseña incorrecta", ct);
-            return locked ? AuthErrors.LockedOut : AuthErrors.InvalidCredentials;
+            if (locked)
+                await emails.SendLockedOutAsync(user, ct);   // el dueño se entera por email, no quien intenta entrar
+            return AuthErrors.InvalidCredentials;
         }
 
         // Estas verificaciones van DESPUÉS del password para no revelar estado de cuentas ajenas.
@@ -155,6 +197,14 @@ public sealed class AuthService(
 
     public async Task<Result> ForgotPasswordAsync(EmailRequest request, CancellationToken ct)
     {
+        var startedAt = clock.GetTimestamp();
+        var result = await ForgotPasswordCoreAsync(request, ct);
+        await ResponseTimeFloor.WaitAsync(clock, startedAt, ct);
+        return result;
+    }
+
+    private async Task<Result> ForgotPasswordCoreAsync(EmailRequest request, CancellationToken ct)
+    {
         var user = await userManager.FindByEmailAsync(request.Email.Trim());
         if (user is { IsActive: true })
         {
@@ -185,6 +235,9 @@ public sealed class AuthService(
         }
 
         await userManager.ResetAccessFailedCountAsync(user);
+        // Libera el bloqueo automático por intentos, nunca el que puso un administrador (dura más que el automático).
+        if (user.LockoutEnd is { } end && end <= clock.GetUtcNow() + userManager.Options.Lockout.DefaultLockoutTimeSpan)
+            await userManager.SetLockoutEndDateAsync(user, null);
         await sessions.RevokeAllAsync(user.Id, "Password reset", ct);
         await audit.WriteAsync(SecurityEventTypes.PasswordReset, user.Id, null, ct);
         await emails.SendSecurityNoticeAsync(user.Email!, "Tu contraseña fue restablecida. Si no fuiste tú, contacta soporte.", ct);

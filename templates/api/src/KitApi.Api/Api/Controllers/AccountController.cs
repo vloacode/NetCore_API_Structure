@@ -47,6 +47,6 @@ public sealed class AccountController(IAccountService account) : ApiControllerBa
         => HandleResult(await account.DisableTwoFactorAsync(request, ct));
 
     [HttpPost("2fa/recovery-codes")]
-    public async Task<IActionResult> RegenerateRecoveryCodes(CancellationToken ct)
-        => HandleResult(await account.RegenerateRecoveryCodesAsync(ct));
+    public async Task<IActionResult> RegenerateRecoveryCodes(RegenerateRecoveryCodesRequest request, CancellationToken ct)
+        => HandleResult(await account.RegenerateRecoveryCodesAsync(request, ct));
 }

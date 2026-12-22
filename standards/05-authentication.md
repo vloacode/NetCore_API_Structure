@@ -28,10 +28,11 @@ El módulo viene **completo** en la plantilla. En un proyecto normal no se reesc
 | GET | `/api/security-events` | `audit.read` | Bitácora de seguridad paginada (filtros: `userId`, `type`, `from`, `to`). |
 
 ## Flujo de tokens
-- **Access token**: JWT HS256, 15 min (`Jwt:AccessTokenMinutes`). Claims `sub`, `email`, `name`, `jti`, `role` y `permission` (varios).
+- **Access token**: JWT HS256, 15 min (`Jwt:AccessTokenMinutes`). Claims `sub`, `sid` (sesión), `email`, `name`, `jti`, `2fa_enabled`, `role` y `permission` (varios).
 - **Refresh token**: 64 bytes aleatorios, 7 días. En BD se guarda **solo su SHA-256**.
 - **Rotación**: cada refresh revoca el token usado y crea otro de la misma *familia* (sesión).
 - **Detección de reuso**: si llega un token ya rotado, se revoca la familia entera (posible robo).
+- **Revocación inmediata**: cada request autenticado comprueba en la BD que la sesión (`sid`) siga abierta. Cerrar sesión, cambiar la contraseña, bloquear, desactivar o quitar un rol corta también el access token ya emitido. Cambiar los **permisos** de un rol llega en el siguiente refresh (máximo 15 min).
 - **2FA**: el login devuelve un JWT intermedio de 5 min con audiencia `{Audience}:2fa`. No sirve como access token; solo se canjea en `/login/2fa`.
 
 ## Piezas
@@ -52,14 +53,17 @@ El módulo viene **completo** en la plantilla. En un proyecto normal no se reesc
 ## Reglas
 1. Identity **local**: `AddIdentityCore` sin cookies ni proveedores externos. Email confirmado obligatorio para iniciar sesión.
 2. Política de contraseñas: mínimo 8, dígito, minúscula, mayúscula, símbolo, 4 caracteres únicos. Lockout: 5 intentos, 15 min.
-3. Respuestas que no revelan si un email existe (registro, reenvío, forgot-password).
+3. Respuestas que no revelan si un email existe (login, registro, reenvío, recuperación): mismo mensaje y mismo trabajo en ambos casos (`DecoyPassword`, emails en cola) y una duración mínima común (`ResponseTimeFloor`, 500 ms). Una **cuenta bloqueada** responde igual que una contraseña incorrecta y el dueño recibe un aviso por email. El motivo de un rechazo (email sin confirmar, cuenta desactivada) solo se dice a quien sabe la contraseña.
 4. Cambiar o resetear la contraseña **revoca todas las sesiones**.
 5. `MapInboundClaims = false`: los claims conservan su nombre JWT (`sub`, `role`, `permission`).
 6. Llave de firma (`Jwt:SigningKey`, 32+ caracteres) y `Seed:AdminPassword` solo en user-secrets o variables de entorno.
-7. Los endpoints de Auth usan la política de rate limit `RateLimitPolicies.Auth` (10/min por IP).
+7. Los endpoints de Auth usan la política de rate limit `RateLimitPolicies.Auth` (10/min por IP, ventana deslizante), salvo `/refresh`, que usa `RateLimitPolicies.Refresh` (60/min por IP) para que renovar sesiones no agote el cupo del login de una oficina.
 8. Un campo nuevo del usuario: propiedad en `AppUser` + DTO/validador en `AuthContracts`/`AuthValidators` + migración.
 9. Emails reales: generar con `--email smtp` (MailKit) o registrar otro `IEmailSender` (SendGrid, SES…) en `PersistenceExtensions` con un ADR.
 10. **Bitácora de seguridad**: todo evento de seguridad nuevo se escribe con `audit.WriteAsync(SecurityEventTypes.X, userId, detalles)`, después de que la acción tuvo éxito. Nunca contraseñas, tokens ni códigos en `details`.
+11. **Administradores con 2FA** (`Security:RequireAdminTwoFactor`, `true` salvo en Development): sin 2FA, el rol `Admin` no pasa ningún `[HasPermission]`; su cuenta (`/api/account`) sigue disponible para activarla. La respuesta es 403 `Auth.TwoFactorRequired`; tras activarla hay que renovar el token.
+12. Restablecer la contraseña libera el bloqueo automático por intentos, **nunca** el que puso un administrador.
+13. **Cerrado por defecto**: un endpoint sin atributo de autorización exige sesión (`FallbackPolicy`). Lo público lleva `[AllowAnonymous]`. Una ruta inexistente sin sesión responde 401.
 
 ## Bitácora de seguridad (`/api/security-events`, permiso `audit.read`)
 | Evento | Cuándo |

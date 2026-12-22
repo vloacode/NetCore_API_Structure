@@ -49,6 +49,7 @@ Errores de validación (400) con detalle por campo. Las claves van en camelCase,
 | FluentValidation | `ValidationFilter` (`code = Validation.Failed`) | `standards/04` |
 | Excepción no controlada | `GlobalExceptionHandler` | `standards/04` |
 | 401/403 de JWT, 404/405 de rutas | `UseStatusCodePages` + `AddProblemDetails` | `standards/01` |
+| 403 de un administrador sin 2FA (`Auth.TwoFactorRequired`) | `TwoFactorRequiredResultHandler` | `standards/05` |
 | 429 de rate limiting | `RateLimiter` (+ header `Retry-After`) | `standards/01` |
 
 ## Reglas para los códigos

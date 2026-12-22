@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using KitApi.Application.Features.Analytics;
@@ -9,6 +10,7 @@ namespace KitApi.Api.Controllers;
 /// Eventos de uso del frontend. Anónimo a propósito (cubre pantallas previas al login): con seguridad, si llega un token
 /// válido el evento se asocia al usuario; si no, al X-Anonymous-Id. En ambos casos se guarda solo el seudónimo.
 /// </summary>
+[AllowAnonymous]
 public sealed class AnalyticsController(IAnalyticsIngestionService ingestion) : ApiControllerBase
 {
     [HttpPost("events")]

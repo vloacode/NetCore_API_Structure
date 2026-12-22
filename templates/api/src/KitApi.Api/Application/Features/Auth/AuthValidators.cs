@@ -73,6 +73,11 @@ public sealed class TwoFactorCodeRequestValidator : AbstractValidator<TwoFactorC
     public TwoFactorCodeRequestValidator() => RuleFor(x => x.Code).NotEmpty().MaximumLength(10);
 }
 
+public sealed class RegenerateRecoveryCodesRequestValidator : AbstractValidator<RegenerateRecoveryCodesRequest>
+{
+    public RegenerateRecoveryCodesRequestValidator() => RuleFor(x => x.Password).NotEmpty();
+}
+
 public sealed class CreateUserRequestValidator : AbstractValidator<CreateUserRequest>
 {
     public CreateUserRequestValidator()
