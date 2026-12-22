@@ -4,7 +4,6 @@ using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
-using KitApi.Api.Authorization;
 using KitApi.Application.Common.Security;
 using KitApi.Domain.Common;
 

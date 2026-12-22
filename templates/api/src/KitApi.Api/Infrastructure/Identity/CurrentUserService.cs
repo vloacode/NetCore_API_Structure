@@ -1,5 +1,4 @@
 using KitApi.Application.Abstractions.Services;
-using KitApi.Api.Authorization;
 using KitApi.Application.Common.Security;
 using KitApi.Domain.Common;
 

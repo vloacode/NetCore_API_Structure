@@ -85,6 +85,8 @@ La plantilla trae fijadas versiones verificadas en `Directory.Packages.props`. S
 ```
 **Regla:** lo de negocio va en `Features/`; las demás carpetas son la base del kit y casi no se tocan.
 
+**Dirección de dependencias:** `Domain` ← `Application` ← `Infrastructure` ← `Api/` y `Extensions/`. `Domain` no conoce EF Core ni ASP.NET Core; `Application` define interfaces y no sabe quién las implementa; `Infrastructure` no conoce la capa web. Un tipo que necesitan dos capas va en la de más adentro. `Features/` agrupa por entidad: el service solo usa `Application`; la configuración EF de la entidad es la excepción y puede usar `Infrastructure/Persistence`. Lo comprueba `LayerDependencyTests`. Por qué se combinan estos patrones: `README.md` del kit.
+
 > **Variante multi-proyecto** (solo si el usuario la pide, con ADR): `{Project}.Domain`, `.Application`, `.Infrastructure` y `.Api`. El código es el mismo; cambian las referencias entre proyectos.
 
 ## Arranque: `Program.cs` + `Extensions/`

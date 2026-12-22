@@ -1,3 +1,4 @@
+using KitApi.Application.Common.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
 using KitApi.Application.Features.Auth;

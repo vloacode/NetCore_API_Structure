@@ -26,15 +26,6 @@ public sealed record Error(
 
     public static Error Validation(string code, string message, IReadOnlyDictionary<string, string[]>? details = null)
         => new(code, message, ErrorType.Validation, details);
-
-    /// <summary>Convierte los errores de ASP.NET Identity en un Error de validación.</summary>
-    public static Error FromIdentity(IEnumerable<Microsoft.AspNetCore.Identity.IdentityError> errors)
-    {
-        var details = errors
-            .GroupBy(e => e.Code)
-            .ToDictionary(g => g.Key, g => g.Select(e => e.Description).ToArray());
-        return Validation("Identity.Validation", "Uno o más errores de validación.", details);
-    }
 }
 
 public class Result
