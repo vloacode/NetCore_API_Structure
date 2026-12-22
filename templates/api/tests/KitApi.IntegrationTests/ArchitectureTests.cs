@@ -65,6 +65,40 @@ public sealed class ArchitectureTests
     }
 
     [Fact]
+    public static void FeatureServices_DoNotReceiveDbContext()
+    {
+        var violations = ConcreteTypes
+            .Where(t => t.Namespace?.StartsWith(FeaturesNamespace, StringComparison.Ordinal) == true
+                        && t.Name.EndsWith("Service", StringComparison.Ordinal))
+            .Where(t => t.GetConstructors().SelectMany(c => c.GetParameters()).Any(p => typeof(DbContext).IsAssignableFrom(p.ParameterType)))
+            .Select(t => $"{t.Name} recibe un DbContext: debe recibir IUnitOfWork y pedirle los repositorios");
+
+        violations.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public static void FeatureServiceMethods_ReceiveCancellationToken()
+    {
+        var violations = FeatureServiceMethods
+            .Where(m => m.GetParameters().All(p => p.ParameterType != typeof(CancellationToken)))
+            .Select(m => $"{m.DeclaringType!.Name}.{m.Name} no recibe CancellationToken");
+
+        violations.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public static void FeatureServiceContracts_DoNotExposeEntities()
+    {
+        var violations = FeatureServiceMethods
+            .SelectMany(m => m.GetParameters().Select(p => p.ParameterType).Append(m.ReturnType).SelectMany(ExposedTypes)
+                .Where(t => typeof(BaseEntity).IsAssignableFrom(t))
+                .Distinct()
+                .Select(t => $"{m.DeclaringType!.Name}.{m.Name} expone la entidad {t.Name}: usar un DTO o un request"));
+
+        violations.ShouldBeEmpty();
+    }
+
+    [Fact]
     public static void Entities_HaveDbSetAndConfiguration()
     {
         var dbSets = typeof(AppDbContext).GetProperties()
@@ -105,6 +139,28 @@ public sealed class ArchitectureTests
         violations.ShouldBeEmpty();
     }
 #endif
+
+    private static IEnumerable<MethodInfo> FeatureServiceMethods => ConcreteTypes
+        .Where(t => t.Namespace?.StartsWith(FeaturesNamespace, StringComparison.Ordinal) == true)
+        .Select(t => t.GetInterface("I" + t.Name))
+        .OfType<Type>()
+        .SelectMany(i => i.GetMethods());
+
+    /// <summary>El tipo, sus argumentos genéricos (Task, Result, PagedResult, listas) y los de las propiedades de sus DTOs.</summary>
+    private static HashSet<Type> ExposedTypes(Type type)
+    {
+        var found = new HashSet<Type>();
+        var pending = new Stack<Type>([type]);
+        while (pending.TryPop(out var current))
+        {
+            if (!found.Add(current)) continue;
+            if (current.HasElementType) pending.Push(current.GetElementType()!);
+            foreach (var argument in current.GetGenericArguments()) pending.Push(argument);
+            if (current.Namespace?.StartsWith(FeaturesNamespace, StringComparison.Ordinal) == true)
+                foreach (var property in current.GetProperties()) pending.Push(property.PropertyType);
+        }
+        return found;
+    }
 
     private static bool ReturnsResult(Type type)
         => type.IsGenericType
