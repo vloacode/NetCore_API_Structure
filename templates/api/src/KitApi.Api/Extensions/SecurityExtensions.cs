@@ -8,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 using KitApi.Api.Authorization;
 using KitApi.Application.Abstractions.Services;
 using KitApi.Application.Features.Auth;
+using KitApi.Domain.Common;
 using KitApi.Infrastructure.Identity;
 using KitApi.Infrastructure.Persistence;
 
@@ -16,7 +17,7 @@ namespace KitApi.Extensions;
 public static class SecurityExtensions
 {
     /// <summary>Identity local + JWT + permisos (standards/05 y 06).</summary>
-    public static IServiceCollection AddSecurity(this IServiceCollection services)
+    public static IServiceCollection AddSecurity(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<ICurrentUserService, CurrentUserService>();
 
@@ -67,10 +68,24 @@ public static class SecurityExtensions
                     NameClaimType = ClaimNames.Subject,
                     RoleClaimType = ClaimNames.Role
                 };
+                // Cerrar sesión, bloquear, desactivar o cambiar la contraseña corta también el access token ya emitido.
+                o.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = async context =>
+                    {
+                        var sessions = context.HttpContext.RequestServices.GetRequiredService<SessionManager>();
+                        if (!EntityKeys.TryParse(context.Principal?.FindFirst(ClaimNames.Subject)?.Value, out var userId)
+                            || !Guid.TryParse(context.Principal?.FindFirst(ClaimNames.SessionId)?.Value, out var sessionId)
+                            || !await sessions.IsActiveAsync(userId, sessionId, context.HttpContext.RequestAborted))
+                            context.Fail("La sesión fue cerrada.");
+                    }
+                };
             });
 
         services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
-        services.AddAuthorization();
+        services.AddSingleton<IAuthorizationMiddlewareResultHandler, TwoFactorRequiredResultHandler>();
+        // Cerrado por defecto: un endpoint sin atributo exige sesión. Lo público se declara con [AllowAnonymous].
+        services.AddAuthorizationBuilder().SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
 
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<SessionManager>();
@@ -82,7 +97,8 @@ public static class SecurityExtensions
 
         // Llaves de Data Protection en la BD: los enlaces de email (confirmación, reset) siguen siendo válidos
         // tras reiniciar el contenedor y entre varias instancias de la API.
-        services.AddDataProtection().PersistKeysToDbContext<AppDbContext>().SetApplicationName("KitApi");
+        services.AddDataProtection().PersistKeysToDbContext<AppDbContext>().SetApplicationName("KitApi")
+            .ProtectKeysFromConfiguration(configuration);
 
         services.AddScoped<ISecurityAuditLog, SecurityAuditLog>();
         services.AddScoped<ISecurityEventService, SecurityEventService>();

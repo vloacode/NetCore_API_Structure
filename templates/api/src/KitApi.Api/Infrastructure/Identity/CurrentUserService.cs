@@ -1,4 +1,5 @@
 using KitApi.Application.Abstractions.Services;
+using KitApi.Api.Authorization;
 using KitApi.Application.Common.Security;
 using KitApi.Domain.Common;
 
@@ -13,7 +14,9 @@ public sealed class CurrentUserService(IHttpContextAccessor accessor) : ICurrent
     public bool IsAuthenticated => Context?.User.Identity?.IsAuthenticated ?? false;
     public bool IsInRole(string role) => Context?.User.IsInRole(role) ?? false;
     public bool HasPermission(string permission)
-        => IsInRole(AppRoles.Admin) || (Context?.User.HasClaim(Permissions.ClaimType, permission) ?? false);
+        => Context is { } context
+           && !AdminTwoFactor.IsMissing(context.User, context.RequestServices.GetRequiredService<IConfiguration>())
+           && (IsInRole(AppRoles.Admin) || context.User.HasClaim(Permissions.ClaimType, permission));
     public string? IpAddress => Context?.Connection.RemoteIpAddress?.ToString();
     public string? UserAgent => Context?.Request.Headers.UserAgent.ToString();
 }

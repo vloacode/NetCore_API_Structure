@@ -1,0 +1,7 @@
+# Búsqueda de secretos de la CI (.github/workflows/ci.yml): reglas por defecto de gitleaks.
+[extend]
+useDefault = true
+
+# Solo valores de ejemplo ("CambiaEsta…"): las claves reales van en .env, que git ignora.
+[[allowlists]]
+paths = ['''(^|/)\.env\.example$''']

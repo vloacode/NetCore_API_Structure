@@ -22,7 +22,7 @@ marcarlos "(propuesto)" y confirmarlos. Estos números los usan standards/09, 10
 
 ## Seguridad
 - Perfil: {{con seguridad / API pública}} (ver Perfil en `00-MASTER_CONTEXT.md`).
-- Rate limiting: global {{100}} peticiones/min por IP; Auth {{10}}/min.
+- Rate limiting: global {{100}} peticiones/min por IP; Auth {{10}}/min; renovación de sesión {{60}}/min.
 - Duración de tokens `[SEC]`: access {{15}} min, refresh {{7}} días.
 - Política de contraseñas `[SEC]`: {{mínimo 8, mayúscula, minúscula, número y símbolo}}.
 - Requisitos normativos: {{Ninguno / Ley de protección de datos local / HIPAA / PCI-DSS …}}.

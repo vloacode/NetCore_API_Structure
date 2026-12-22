@@ -32,6 +32,7 @@ public sealed class AuthController(IAuthService auth) : ApiControllerBase
         => HandleResult(await auth.LoginWithTwoFactorAsync(request, ct));
 
     [HttpPost("refresh")]
+    [EnableRateLimiting(RateLimitPolicies.Refresh)]   // reemplaza la política del controller
     [ProducesResponseType<AuthTokens>(StatusCodes.Status200OK)]
     public async Task<IActionResult> Refresh(RefreshTokenRequest request, CancellationToken ct)
         => HandleResult(await auth.RefreshAsync(request, ct));
@@ -56,4 +57,5 @@ public sealed class AuthController(IAuthService auth) : ApiControllerBase
 public static class RateLimitPolicies
 {
     public const string Auth = "auth";
+    public const string Refresh = "auth-refresh";
 }
