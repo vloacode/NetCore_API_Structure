@@ -33,6 +33,7 @@ Este archivo es la **entrada universal**. Lo leen Claude Code, Cursor, Copilot, 
 | `ai/context-packs.md` | Tarea → archivos mínimos a leer | **No** |
 | `ai/suggestions-catalog.md` | Capacidades opcionales para sugerir, con referencias oficiales | **No** |
 | `ai/references.md` | Documentación oficial por tema y cómo buscar en ella | **No** |
+| `docs/sources.md` | Páginas y videos que agrega el usuario, y las reglas para usarlos | **Sí** |
 | `docs/` | Lo propio del proyecto: visión, requerimientos, dominio, módulos, decisiones, estado | **Sí**, siempre actualizado |
 | `src/`, `tests/`, `{Project}.slnx` | Código de la solución (generado con `kitapi`) | Sí |
 | `.claude/`, `.agents/`, `.opencode/`, `opencode.json`, `.cursor/`, `.vscode/`, `.github/copilot-instructions.md`, `.mcp.json` | Adaptadores por herramienta (Claude Code, opencode, Hermes, Cursor, Copilot…) y MCP de Microsoft Learn. Qué lee cada una: `ai/tools-setup.md` | No |
@@ -42,7 +43,7 @@ Este archivo es la **entrada universal**. Lo leen Claude Code, Cursor, Copilot, 
 2. Abre el **flujo** correspondiente en `ai/workflows/` y síguelo paso a paso. Si ningún flujo encaja, usa `new-feature.md`.
 3. Carga el **context pack** de esa tarea (`ai/context-packs.md`).
 4. Adopta el **rol** que indique el flujo (`ai/roles/`). Si tu herramienta tiene subagentes, delega en ellos.
-5. Implementa respetando los standards. Ante una duda de negocio, **pregunta**; no inventes. Ante una duda técnica (API, versión, rendimiento), **consulta la documentación oficial** (`ai/references.md`; MCP de Microsoft Learn si está conectado) en lugar de responder de memoria.
+5. Implementa respetando los standards. Ante una duda de negocio, **pregunta**; no inventes. Ante una duda técnica (API, versión, rendimiento), **consulta la documentación oficial** (`ai/references.md`; MCP de Microsoft Learn si está conectado) en lugar de responder de memoria. Mira también si `docs/sources.md` tiene una fuente del usuario sobre ese tema.
 6. Cumple la **Definition of Done** (sección 7) antes de dar la tarea por terminada.
 
 Flujos disponibles: `project-init`, `new-module`, `new-entity`, `new-feature`, `api-endpoint`, `database-change`, `test-generation`, `code-review`, `security-review`, `performance-review`, `log-analysis`, `incident-response`, `record-decision`, `docs-sync`, `upgrade-kit`, `upgrade-dotnet`, `analytics-event` (si `product-analytics` está activa).

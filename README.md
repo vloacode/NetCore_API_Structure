@@ -63,6 +63,7 @@ Controller → Service (Result<T>) → IUnitOfWork / IRepository → AppDbContex
 | `ai/context-packs.md` | Qué archivos leer para cada tarea (ahorra contexto) |
 | `ai/suggestions-catalog.md` | Capacidades opcionales que la IA sugiere, con referencias oficiales |
 | `ai/references.md` + `.mcp.json` | Documentación oficial para consultar (y MCP de Microsoft Learn para buscarla en vivo) |
+| `docs/sources.md` | Tus propias fuentes: pega una página, blog o video y la IA lo revisa cuando el tema coincida |
 | `docs/` | Plantillas de la documentación del proyecto, que llena `/project-init` |
 | Capacidades opcionales | Analítica de uso (`standards/17`), Nginx (`standards/13a`), API key y las del catálogo de sugerencias |
 
