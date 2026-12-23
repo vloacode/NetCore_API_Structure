@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+#if (vueClient)
+using KitApi.Api.BrowserSessions;
+#endif
 using KitApi.Application.Features.Auth;
 
 namespace KitApi.Api.Controllers;
@@ -16,7 +19,18 @@ public sealed class AccountController(IAccountService account) : ApiControllerBa
 
     [HttpPost("change-password")]
     public async Task<IActionResult> ChangePassword(ChangePasswordRequest request, CancellationToken ct)
+#if (vueClient)
+    {
+        var result = await account.ChangePasswordAsync(request, ct);
+        if (result.IsFailure || !User.IsBrowserSession())
+            return HandleResult(result);
+
+        await HttpContext.SignInBrowserAsync(result.Value.AccessToken);   // la sesión nueva va en la cookie, no en la respuesta
+        return NoContent();
+    }
+#else
         => HandleResult(await account.ChangePasswordAsync(request, ct));
+#endif
 
     [HttpPost("change-email")]
     public async Task<IActionResult> ChangeEmail(ChangeEmailRequest request, CancellationToken ct)

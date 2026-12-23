@@ -11,5 +11,7 @@ export default defineConfigWithVueTs(
   vueTsConfigs.recommended,
   // Accesibilidad (WCAG 2.2 AA, standards/15): etiquetas, roles, alt, foco.
   ...pluginVueA11y.configs['flat/recommended'],
+  // FormField enlaza la etiqueta con `for`; no hace falta además anidar el input.
+  { name: 'app/labels', rules: { 'vuejs-accessibility/label-has-for': ['error', { required: { some: ['nesting', 'id'] } }] } },
   ...pluginOxlint.configs['flat/recommended'],
 )

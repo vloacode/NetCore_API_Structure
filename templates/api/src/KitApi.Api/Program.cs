@@ -5,6 +5,9 @@ using Scalar.AspNetCore;
 #if (useApiKey)
 using KitApi.Api.Authentication;
 #endif
+#if (vueClient && security)
+using KitApi.Api.BrowserSessions;
+#endif
 using KitApi.Api.Middleware;
 using KitApi.Extensions;
 using KitApi.Infrastructure.Persistence;
@@ -73,6 +76,9 @@ app.UseAuthentication();
 app.UseRateLimiter();
 #if (security || useApiKey)
 app.UseAuthorization();
+#endif
+#if (vueClient && security)
+app.UseBrowserSessionAntiforgery();          // CSRF: las escrituras con cookie exigen X-XSRF-TOKEN (standards/09)
 #endif
 app.UseRequestTimeouts();                    // 504 si un request supera RequestTimeouts:DefaultSeconds (standards/04)
 

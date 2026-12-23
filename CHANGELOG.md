@@ -5,6 +5,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - **MINOR**: standards, flujos o roles nuevos compatibles.
 - **PATCH**: correcciones de texto o de ejemplos.
 
+## [Sin publicar]
+### Añadido
+- **Cliente Vue con login** (`--client vue --security true`): entrar, 2FA con QR, registro, recuperar contraseña, confirmar email, perfil, cambio de contraseña y email, y sesiones abiertas.
+- La sesión del cliente Vue es una **cookie `HttpOnly`** con token antiforgery: ningún token llega a JavaScript. Bearer sigue igual para móviles y clientes externos.
+- `standards/15`: reglas estrictas del cliente Vue (sin `localStorage`, sin `v-html`, sin `fetch` directo).
+
+### Cambiado
+- Los errores de contraseña de Identity salen en español (`SpanishIdentityErrors`).
+
 ## [4.2.0] - 2026-12-22
 ### Seguridad
 - **Arranque seguro**: fuera de Development/Testing no arranca con `AllowedHosts` abierto ni, con seguridad, con emails al log o llaves de Data Protection sin cifrar (`DataProtection:Certificate*`).

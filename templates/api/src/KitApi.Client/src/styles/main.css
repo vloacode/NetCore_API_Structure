@@ -22,6 +22,16 @@ main:focus {
   outline: none;
 }
 
+/* Formularios de cuenta: una columna cómoda de leer. */
+.narrow {
+  max-width: 28rem;
+}
+
+.qr {
+  width: 12rem;
+  height: 12rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

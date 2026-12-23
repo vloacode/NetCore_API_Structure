@@ -1,6 +1,10 @@
+//#if (security)
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+//#else
 import { describe, expect, it } from 'vitest'
+//#endif
 import { mount, flushPromises } from '@vue/test-utils'
-import { createPinia } from 'pinia'
+import { createPinia, setActivePinia } from 'pinia'
 import axe from 'axe-core'
 
 import App from '@/App.vue'
@@ -8,12 +12,23 @@ import { router } from '@/router'
 
 // jsdom no implementa el scroll; el router lo usa al navegar.
 window.scrollTo = () => {}
+//#if (security)
+
+// Un usuario conectado: sin sesión, el router manda a /login.
+beforeEach(() => {
+  vi.stubGlobal('fetch', async () => Response.json({
+    user: { id: 1, email: 'ana@test.local', roles: [], permissions: [] }, sessionId: null, twoFactorRequired: false, antiforgeryToken: 't',
+  }))
+})
+//#endif
 
 async function mountAt(path: string) {
   document.body.innerHTML = '<div id="app"></div>'
-  router.push(path)
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  await router.push(path)
   await router.isReady()
-  const wrapper = mount(App, { attachTo: '#app', global: { plugins: [createPinia(), router] } })
+  const wrapper = mount(App, { attachTo: '#app', global: { plugins: [pinia, router] } })
   await flushPromises()
   return wrapper
 }

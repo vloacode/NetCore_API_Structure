@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using KitApi.Application.Common.Security;
@@ -22,7 +21,7 @@ public sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> opti
 
         var permission = policyName[HasPermissionAttribute.PolicyPrefix.Length..];
 
-        return new AuthorizationPolicyBuilder(JwtBearerDefaults.AuthenticationScheme)
+        return new AuthorizationPolicyBuilder()
             .RequireAuthenticatedUser()
             .RequireAssertion(ctx => !AdminTwoFactor.IsMissing(ctx.User, configuration)
                                      && (ctx.User.IsInRole(AppRoles.Admin)                 // Admin (con 2FA) pasa todo

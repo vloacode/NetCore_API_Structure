@@ -14,7 +14,7 @@ Con Vue el backend es una **API JSON** (ProblemDetails, OpenAPI, DTOs, paginaci�
 2. **Una sola entrada para el usuario**: el asistente `dnx NetCoreWebKit` y `/project-init` del kit web preguntan primero "¿Interfaz: Razor Pages o Vue?". Con Vue, el asistente web delega en `dnx NetCoreApiKit -- … --client vue` con las mismas respuestas.
 3. **Estructura**: `src/{App}.Api/` (sin cambios) + `src/{App}.Client/` (Vue 3 + TypeScript + Vite + Vue Router + Pinia). F5 en Visual Studio o `dotnet run` arrancan la API y SpaProxy levanta Vite (https://localhost:5173). **Sin `.esproj`**: obliga a `dotnet build`, `dotnet format` y la CI a cargar el SDK de JavaScript y no aporta al arranque. Mismo origen en desarrollo (proxy de Vite solo para `/api` y `/health`) y en producción (la API sirve el `dist`): **sin CORS**.
 4. **Autenticación del cliente Vue con cookie**, no con tokens en el navegador:
-   - Cookie de Identity `__Host-{App}.Auth`: `HttpOnly`, `Secure`, `SameSite=Strict`, 8 h deslizantes, revalidación del security stamp. Ningún script puede leerla (mitiga robo de sesión por XSS).
+   - Cookie `__Host-{App}.Auth`: `HttpOnly`, `Secure`, `SameSite=Strict`, 8 h deslizantes, y la sesión se comprueba en la BD en cada request. Ningún script puede leerla (mitiga robo de sesión por XSS).
    - CSRF: `SameSite=Strict` + **token antiforgery por header** (`X-XSRF-TOKEN`) en todo POST/PUT/PATCH/DELETE autenticado con cookie.
    - Un esquema de selección: `Authorization: Bearer` → JWT (clientes externos y móviles, como hoy); sin header → cookie. 401/403 sin redirecciones.
 5. **UI: Bootstrap 5.3 (CSS estático) + componentes propios accesibles**. Se descartan PrimeVue y Vuetify porque inyectan estilos en tiempo de ejecución (CSP con nonce o `unsafe-inline`). Meta: **WCAG 2.2 AA**:
@@ -44,6 +44,6 @@ Con Vue el backend es una **API JSON** (ProblemDetails, OpenAPI, DTOs, paginaci�
 | # | Fase | Verificación |
 |---|---|---|
 | 1 ✅ | Cliente base (`--client vue`): estructura, Vite, SpaProxy fijado, layout accesible, CSP, publish y Docker | `npm run build`, `npm test` (axe), `dotnet publish` sirve la app; `/api/x` inexistente → 404 JSON (`ClientAppTests`) |
-| 2 | Autenticación con cookie + antiforgery por header y pantallas de cuenta en Vue | Tests de login, 2FA, CSRF rechazado, Bearer sigue funcionando |
+| 2 ✅ | Autenticación con cookie + antiforgery por header y pantallas de cuenta en Vue (`BrowserSessionTests`, `session.spec.ts`) | Tests de login, 2FA, CSRF rechazado, Bearer sigue funcionando |
 | 3 | `kit-entity --client vue` con pantallas y cliente tipado | Entidad generada compila (`vue-tsc`) y sus tests pasan |
 | 4 | Matriz de verificación, CI con Node, standards, flujos de IA, asistente API (`--client`) y asistente web (pregunta Razor/Vue y delega) | `verify-template.py` y `verify-wizard.py` en verde en ambos kits |

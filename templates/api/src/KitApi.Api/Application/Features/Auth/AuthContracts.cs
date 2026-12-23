@@ -90,6 +90,9 @@ public static class AuthErrors
     public static readonly Error AuthenticatorNotConfigured = Error.Validation("Auth.AuthenticatorNotConfigured", "Primero configure la app autenticadora (/2fa/setup).");
     public static readonly Error TwoFactorRequired = Error.Forbidden("Auth.TwoFactorRequired", "Active la verificación en dos pasos en su cuenta para usar los permisos de administrador.");
     public static readonly Error NotAuthenticated = Error.Unauthorized("Auth.NotAuthenticated", "No autenticado.");
+#if (vueClient)
+    public static readonly Error InvalidAntiforgeryToken = Error.Validation("Auth.InvalidAntiforgeryToken", "Su sesión cambió en otra pestaña. Recargue la página e intente de nuevo.");
+#endif
     public static readonly Error SessionNotFound = Error.NotFound("Auth.SessionNotFound", "Sesión no encontrada.");
 }
 
