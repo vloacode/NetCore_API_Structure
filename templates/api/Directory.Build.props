@@ -11,6 +11,10 @@
     <!-- Warnings como errores en Release (CI); en Debug no bloquean el desarrollo. -->
     <TreatWarningsAsErrors Condition="'$(Configuration)' == 'Release'">true</TreatWarningsAsErrors>
   </PropertyGroup>
+  <ItemGroup>
+    <!-- Límite de CA1502 (métodos cortos, standards/18). -->
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)CodeMetricsConfig.txt" Visible="false" />
+  </ItemGroup>
   <!--
     Tipo de la llave primaria de TODAS las tablas (usuarios, roles, entidades) y de sus FK.
     Se usa como EntityKey en el código; no escribir Guid/int/long a mano para Ids ni FK.

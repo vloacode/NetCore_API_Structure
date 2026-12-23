@@ -4,6 +4,7 @@ Objetivo: cargar **solo** lo necesario. Es clave para modelos locales con poco c
 
 **Base (siempre):** `AGENTS.md` + `docs/00-MASTER_CONTEXT.md` (perfil) + `docs/ai/PROJECT_STATUS.md` (fase actual y siguiente paso).
 Lo marcado `[SEC]` se lee solo si el perfil tiene `Security = enabled`. `docs/modules/<módulo>.md` = el módulo en el que se trabaja.
+**Toda tarea que escriba C#** lee además `standards/18-lean-code.md`.
 El código se consulta abriendo el archivo de `templates/` que enlaza el standard, **no** leyendo todas las plantillas.
 
 | Tarea | Flujo | Rol | Archivos a leer (además de la base) |

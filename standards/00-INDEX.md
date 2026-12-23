@@ -37,4 +37,5 @@ Stack fijo: **.NET LTS vigente (hoy 10) · ASP.NET Core con Controllers · EF Co
 | `15-frontend-integration.md` | Lo que la API configura para que el frontend la consuma cómodo | Todos |
 | `16-framework-versions.md` | Versiones de .NET, piezas dependientes, migración | Todos |
 | `17-product-analytics.md` | Analítica de uso: tracker, despacho, privacidad, endpoint, KPIs | Solo `product-analytics` |
+| `18-lean-code.md` | Código corto, colecciones y memoria. Leer antes de escribir C# | Todos |
 | `99-lessons-learned.md` | Errores de implementaciones anteriores y la regla que los evita | Todos |
