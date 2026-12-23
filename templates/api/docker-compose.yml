@@ -52,6 +52,10 @@ services:
       Jwt__SigningKey: "${JWT_SIGNING_KEY}"
       Seed__AdminPassword: "${ADMIN_PASSWORD}"
 #endif
+#if (vueClient && security)
+      App__ClientUrl: "http://localhost:8080"
+      Cookies__AllowHttp: "true"   # sin certificado en el contenedor: cookies por HTTP (solo Development, standards/09)
+#endif
 #if (analytics)
       Analytics__HashKey: "${ANALYTICS_HASH_KEY}"
 #endif

@@ -70,6 +70,15 @@ Respuesta (`PagedResult<T>`):
 6. Los enlaces de los emails apuntan al frontend (`App:ClientUrl`): `/confirm-email`, `/reset-password`, `/confirm-email-change`. El frontend lee el query string y hace el POST al endpoint correspondiente.
 7. Permisos para mostrar u ocultar opciones: `GET /api/account/me` devuelve `roles` y `permissions`. La API **siempre** vuelve a validar; ocultar botones es solo usabilidad.
 
+## Cliente Vue incluido (`--client vue`) `[SEC]`
+No usa el contrato de tokens de arriba: su sesión es una cookie (`standards/05`).
+1. **Prohibido** guardar tokens, contraseñas o datos de la sesión en `localStorage` o `sessionStorage`.
+2. **Prohibido** `v-html` con datos de la API o del usuario: Vue escapa `{{ }}`, `v-html` no.
+3. Toda llamada pasa por `src/api/http.ts` (`send`) o `src/api/client.ts` (`api`): agregan el token antiforgery y atienden el 401. Nunca `fetch` directo ni axios.
+4. Las rutas nacen cerradas: sin `meta.public` piden entrar. Es comodidad; la API vuelve a validar siempre.
+5. Un formulario nuevo usa `AppForm` + `FormField`: errores por campo y accesibilidad ya resueltos.
+6. Redirigir solo a rutas internas; nunca a una URL recibida por parámetro.
+
 ## Archivos
 - **Subida:** `multipart/form-data` con `IFormFile`, `[RequestSizeLimit]` explícito y validación de extensión y tipo real. Responder con el DTO del archivo guardado.
 - **Descarga:** `return File(stream, contentType, fileName);`. El nombre viaja en `Content-Disposition`, que ya está expuesto por CORS.

@@ -89,6 +89,17 @@ public sealed class SessionManager(
         return new AuthTokens(accessToken, accessExpires, refresh.Raw, refresh.Entity.ExpiresAt);
     }
 
+#if (vueClient)
+    /// <summary>Access token con los permisos actuales para una sesión que sigue abierta, sin rotar nada; null si ya no puede seguir.</summary>
+    public async Task<string?> RenewAccessTokenAsync(EntityKey userId, Guid familyId, CancellationToken ct)
+    {
+        var user = await userManager.FindByIdAsync(userId.ToInvariantString());
+        if (user is null || !user.IsActive || await userManager.IsLockedOutAsync(user) || !await IsActiveAsync(userId, familyId, ct))
+            return null;
+        return (await CreateAccessTokenAsync(user, familyId, ct)).Token;
+    }
+
+#endif
     /// <summary>La sesión sigue abierta (se consulta en cada request autenticado; usa el índice UserId + FamilyId).</summary>
     public Task<bool> IsActiveAsync(EntityKey userId, Guid familyId, CancellationToken ct)
     {
@@ -135,12 +146,16 @@ public sealed class SessionManager(
                      .ToListAsync(ct);
     }
 
+    private async Task<(string Token, DateTime ExpiresAt)> CreateAccessTokenAsync(AppUser user, Guid familyId, CancellationToken ct)
+    {
+        var roles = await userManager.GetRolesAsync(user);
+        return tokenService.CreateAccessToken(user, familyId, roles, await GetPermissionsAsync(roles, ct));
+    }
+
     private async Task<(string AccessToken, DateTime AccessExpires, (string Raw, RefreshToken Entity) Refresh)> CreateTokenPairAsync(
         AppUser user, Guid familyId, CancellationToken ct)
     {
-        var roles = await userManager.GetRolesAsync(user);
-        var permissions = await GetPermissionsAsync(roles, ct);
-        var (accessToken, accessExpires) = tokenService.CreateAccessToken(user, familyId, roles, permissions);
+        var (accessToken, accessExpires) = await CreateAccessTokenAsync(user, familyId, ct);
 
         var raw = tokenService.GenerateRefreshToken();
         var entity = new RefreshToken

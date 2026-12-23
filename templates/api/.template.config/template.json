@@ -202,7 +202,19 @@
             "tests/KitApi.IntegrationTests/TestUsers.cs",
             "tests/KitApi.IntegrationTests/SecurityAuditTests.cs",
             "tests/KitApi.IntegrationTests/SecurityHardeningTests.cs",
-            "src/KitApi.Api/Extensions/DataProtectionExtensions.cs"
+            "src/KitApi.Api/Extensions/DataProtectionExtensions.cs",
+            "src/KitApi.Api/Api/BrowserSessions/**",
+            "src/KitApi.Api/Api/Controllers/SessionController.cs",
+            "tests/KitApi.IntegrationTests/BrowserSessionTests.cs",
+            "src/KitApi.Client/src/api/account.ts",
+            "src/KitApi.Client/src/api/http.ts",
+            "src/KitApi.Client/src/components/account/**",
+            "src/KitApi.Client/src/components/AppForm.vue",
+            "src/KitApi.Client/src/components/FormField.vue",
+            "src/KitApi.Client/src/components/formKey.ts",
+            "src/KitApi.Client/src/stores/session.ts",
+            "src/KitApi.Client/src/views/account/**",
+            "src/KitApi.Client/src/__tests__/session.spec.ts"
           ]
         },
         {
@@ -238,6 +250,9 @@
           "condition": "(!vueClient)",
           "exclude": [
             "src/KitApi.Client/**",
+            "src/KitApi.Api/Api/BrowserSessions/**",
+            "src/KitApi.Api/Api/Controllers/SessionController.cs",
+            "tests/KitApi.IntegrationTests/BrowserSessionTests.cs",
             "src/KitApi.Api/Extensions/ClientAppExtensions.cs",
             "tests/KitApi.IntegrationTests/ClientAppTests.cs"
           ]
@@ -259,6 +274,20 @@
     }
   ],
   "SpecialCustomOperations": {
+    "**/*.vue": {
+      "operations": [
+        {
+          "type": "conditional",
+          "configuration": {
+            "if": [ "//#if" ],
+            "else": [ "//#else" ],
+            "endif": [ "//#endif" ],
+            "trim": true,
+            "wholeLine": true
+          }
+        }
+      ]
+    },
     "**/.env.example": {
       "operations": [
         {

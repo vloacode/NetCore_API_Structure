@@ -6,6 +6,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
 using KitApi.Api.Authorization;
+#if (vueClient)
+using KitApi.Api.BrowserSessions;
+#endif
 using KitApi.Application.Abstractions.Services;
 using KitApi.Application.Features.Auth;
 using KitApi.Domain.Common;
@@ -44,6 +47,7 @@ public static class SecurityExtensions
             })
             .AddRoles<AppRole>()
             .AddEntityFrameworkStores<AppDbContext>()
+            .AddErrorDescriber<SpanishIdentityErrors>()
             .AddDefaultTokenProviders();   // email confirm, reset password, change email, authenticator (TOTP)
 
         // Vigencia de los tokens de email (confirmación, reset, cambio de email).
@@ -82,6 +86,9 @@ public static class SecurityExtensions
                 };
             });
 
+#if (vueClient)
+        services.AddBrowserSession(configuration);   // cookie HttpOnly para el cliente Vue; pasa a ser el esquema por defecto
+#endif
         services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();
         services.AddSingleton<IAuthorizationMiddlewareResultHandler, TwoFactorRequiredResultHandler>();
         // Cerrado por defecto: un endpoint sin atributo exige sesión. Lo público se declara con [AllowAnonymous].

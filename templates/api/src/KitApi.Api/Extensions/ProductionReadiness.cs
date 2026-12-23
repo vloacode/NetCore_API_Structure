@@ -1,4 +1,7 @@
 #if (security)
+#if (vueClient)
+using KitApi.Api.BrowserSessions;
+#endif
 using Microsoft.AspNetCore.DataProtection.KeyManagement;
 using Microsoft.Extensions.Options;
 using KitApi.Application.Abstractions.Services;
@@ -38,6 +41,11 @@ public static class ProductionReadiness
 
         if (services.GetRequiredService<IOptions<KeyManagementOptions>>().Value.XmlEncryptor is null)
             problems.Add("DataProtection: las llaves quedarían sin cifrar en la base. Configurar DataProtection:CertificatePath o CertificateBase64.");
+#if (vueClient)
+
+        if (configuration.GetValue<bool>(BrowserSession.AllowHttpKey))
+            problems.Add($"{BrowserSession.AllowHttpKey}: la cookie de sesión viajaría sin HTTPS. Quitarlo; solo sirve para probar en local.");
+#endif
 #endif
 
         return problems;

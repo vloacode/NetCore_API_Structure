@@ -2,6 +2,12 @@
 import { RouterLink, RouterView } from 'vue-router'
 import AppToasts from '@/components/AppToasts.vue'
 import { appName } from '@/router'
+//#if (security)
+import UserMenu from '@/components/account/UserMenu.vue'
+import { useSession } from '@/stores/session'
+
+const session = useSession()
+//#endif
 </script>
 
 <template>
@@ -23,6 +29,9 @@ import { appName } from '@/router'
         <ul class="navbar-nav me-auto">
           <!-- Entidades de negocio: una línea por entidad (REGISTRO de kit-entity). -->
         </ul>
+        //#if (security)
+        <UserMenu />
+        //#endif
       </div>
     </nav>
   </header>
@@ -32,6 +41,18 @@ import { appName } from '@/router'
     class="container py-4"
     tabindex="-1"
   >
+    //#if (security)
+    <p
+      v-if="session.current?.twoFactorRequired"
+      class="alert alert-warning"
+    >
+      Eres administrador: activa la verificación en dos pasos en
+      <RouterLink
+        class="alert-link"
+        to="/account"
+      >Mi cuenta</RouterLink> para usar tus permisos.
+    </p>
+    //#endif
     <RouterView />
   </main>
 

@@ -35,6 +35,20 @@ El módulo viene **completo** en la plantilla. En un proyecto normal no se reesc
 - **Revocación inmediata**: cada request autenticado comprueba en la BD que la sesión (`sid`) siga abierta. Cerrar sesión, cambiar la contraseña, bloquear, desactivar o quitar un rol corta también el access token ya emitido. Cambiar los **permisos** de un rol llega en el siguiente refresh (máximo 15 min).
 - **2FA**: el login devuelve un JWT intermedio de 5 min con audiencia `{Audience}:2fa`. No sirve como access token; solo se canjea en `/login/2fa`.
 
+## Cliente Vue: cookie en vez de tokens (`--client vue`)
+Ningún token llega a JavaScript. Código: [`Api/BrowserSessions/BrowserSession.cs`](../templates/api/src/KitApi.Api/Api/BrowserSessions/BrowserSession.cs) y [`SessionController`](../templates/api/src/KitApi.Api/Api/Controllers/SessionController.cs).
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/api/session` | Usuario actual (o `null`), si le falta 2FA y el token antiforgery. Relee los permisos. |
+| POST | `/api/session` · `/api/session/2fa` | Entrar. Deja la cookie; nunca devuelve access ni refresh token. |
+| DELETE | `/api/session` | Cierra la sesión y la revoca en la BD. |
+
+- **Cookie** `__Host-{App}.Auth`: `HttpOnly`, `Secure`, `SameSite=Strict`, 8 h deslizantes con tope de `Jwt:RefreshTokenDays`. Es la misma sesión (`sid`) de los tokens: se lista en `/api/account/sessions` y se corta igual.
+- **CSRF**: con cookie, todo POST/PUT/PATCH/DELETE exige el header `X-XSRF-TOKEN`; si falta, 400 `Auth.InvalidAntiforgeryToken`.
+- **Esquema**: con header `Authorization` manda el JWT, aunque haya cookie; sin él, la cookie. Móviles y clientes externos no cambian.
+- `Cookies:AllowHttp` solo sirve para `docker compose` en `http://localhost:8080`; en producción impide arrancar.
+
 ## Piezas
 
 | Pieza | Responsabilidad |
@@ -51,7 +65,7 @@ El módulo viene **completo** en la plantilla. En un proyecto normal no se reesc
 | `SecurityCleanupJob` | Una vez al día borra los refresh tokens vencidos y los eventos más viejos que `SecurityAudit:RetentionDays` (365) |
 
 ## Reglas
-1. Identity **local**: `AddIdentityCore` sin cookies ni proveedores externos. Email confirmado obligatorio para iniciar sesión.
+1. Identity **local**: `AddIdentityCore` sin proveedores externos. La única cookie de sesión es la del cliente Vue. Email confirmado obligatorio para iniciar sesión.
 2. Política de contraseñas: mínimo 8, dígito, minúscula, mayúscula, símbolo, 4 caracteres únicos. Lockout: 5 intentos, 15 min.
 3. Respuestas que no revelan si un email existe (login, registro, reenvío, recuperación): mismo mensaje y mismo trabajo en ambos casos (`DecoyPassword`, emails en cola) y una duración mínima común (`ResponseTimeFloor`, 500 ms). Una **cuenta bloqueada** responde igual que una contraseña incorrecta y el dueño recibe un aviso por email. El motivo de un rechazo (email sin confirmar, cuenta desactivada) solo se dice a quien sabe la contraseña.
 4. Cambiar o resetear la contraseña **revoca todas las sesiones**.
