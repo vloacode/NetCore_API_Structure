@@ -2,6 +2,8 @@
 
 Fuentes que la IA debe consultar para trabajar con información **actual** y no de memoria: versiones vigentes, APIs nuevas, cambios incompatibles y buenas prácticas de rendimiento y seguridad.
 
+Las fuentes que agrega el usuario (blogs, canales, videos) van en `docs/sources.md`, no aquí: este archivo se reemplaza al actualizar el kit.
+
 ## Cómo buscar
 1. **Primero el MCP de Microsoft Learn**, si la herramienta lo tiene conectado (`.mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json`). Busca y lee la documentación oficial de .NET, ASP.NET Core, EF Core, Azure y SQL Server directamente.
 2. Si no hay MCP pero sí búsqueda web: restringir a fuentes oficiales, por ejemplo `site:learn.microsoft.com ef core execute update`.

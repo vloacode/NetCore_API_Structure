@@ -7,6 +7,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 
 ## [4.3.0] - 2026-12-22
 ### Añadido
+- **`docs/sources.md`**: tus propias fuentes (páginas, blogs, canales y videos). La IA las revisa cuando el tema coincide, las contrasta con la documentación oficial y no cambia reglas sin tu aprobación.
 - **`standards/18-lean-code.md`**: código corto y sin memoria desperdiciada, con ejemplos, qué colección usar y mediciones en .NET 10. La IA lo lee antes de escribir C#.
 - **20 reglas del compilador** como errores en Release (`.editorconfig`): `Count() > 0`, doble búsqueda en diccionarios, enumeraciones repetidas, código async que bloquea… y un límite de 10 caminos por método en el código del negocio.
 - `standards/11`: paginación por clave para tablas grandes, y cuándo cambiar el modo del garbage collector.

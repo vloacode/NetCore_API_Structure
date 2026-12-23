@@ -29,7 +29,8 @@ El código se consulta abriendo el archivo de `templates/` que enlaza el standar
 | Despliegue / CI / Docker (fase 5) | — | devops-engineer | `standards/13-deployment.md`, `standards/13a-reverse-proxy-nginx.md` (si `Deployment = nginx`), `docs/04-non-functional-requirements.md` |
 | Migrar a otra versión de .NET | `ai/workflows/upgrade-dotnet.md` | devops-engineer + backend-developer | `standards/16-framework-versions.md`, `ai/references.md` |
 | Evento de analítica de uso | `ai/workflows/analytics-event.md` | product-analyst → backend-developer | `docs/11-product-analytics.md`, `standards/17-product-analytics.md` |
-| Duda técnica (API, versión, rendimiento) | — | el rol de la tarea | `ai/references.md` (o MCP de Microsoft Learn) |
+| Duda técnica (API, versión, rendimiento) | — | el rol de la tarea | `ai/references.md` (o MCP de Microsoft Learn), `docs/sources.md` |
+| Agregar o revisar una fuente (página, blog, canal o video) | — | el rol del tema | `docs/sources.md` |
 
 ## Reglas
 - Si un archivo del pack no existe todavía (por ejemplo `docs/` sin inicializar), avisa y propone `project-init`.
